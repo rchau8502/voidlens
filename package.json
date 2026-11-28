@@ -1,0 +1,24 @@
+{
+  "name": "voidlens",
+  "version": "0.1.0",
+  "private": true,
+  "description": "VoidLens — 中文 Warframe 助手（查价 / 遗物 / 紫卡 / 交易）",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w apps/web",
+    "build": "npm run build -w apps/web",
+    "start": "npm run start -w apps/web",
+    "test": "npm run test -w @voidlens/core",
+    "typecheck": "npm run typecheck -w @voidlens/core",
+    "data:wm": "node tools/fetch-wm-items.mjs",
+    "data:relics": "node tools/build-relics.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

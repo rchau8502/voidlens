@@ -1,0 +1,10 @@
+{
+  "name": "voidlens-tools",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "数据构建脚本：拉取 warframe.market 物品目录 / 由 wpep 生成遗物与紫卡数据",
+  "dependencies": {
+    "warframe-public-export-plus": "0.6.13"
+  }
+}
