@@ -2,6 +2,21 @@ export * from './types'
 export { TokenBucket } from './wfm/ratelimit'
 export type { TokenBucketOptions } from './wfm/ratelimit'
 export { WfmClient, summarizeOrders, isActiveOrder } from './wfm/client'
+export {
+  WfmAuctionsClient,
+  auctionPrice,
+  buildAuctionPath,
+  normalizeAuction,
+  summarizeAuctions,
+} from './wfm/auctions'
+export type {
+  RivenAuction,
+  RivenAuctionAttribute,
+  RivenAuctionOwner,
+  RivenAuctionQuery,
+  RivenAuctionStats,
+  WfmAuctionsClientOptions,
+} from './wfm/auctions'
 export type { WfmClientOptions } from './wfm/client'
 export { ItemIndex, normalizeName } from './data/index'
 export type { ItemIndexData } from './data/index'

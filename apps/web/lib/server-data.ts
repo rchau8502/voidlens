@@ -1,7 +1,7 @@
 import 'server-only'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { ItemIndex, WfmClient } from '@voidlens/core'
+import { ItemIndex, WfmAuctionsClient, WfmClient } from '@voidlens/core'
 import type { ItemIndexData } from '@voidlens/core'
 
 export interface RelicRewardRecord {
@@ -60,4 +60,78 @@ let client: WfmClient | null = null
 export function getWfm(): WfmClient {
   if (!client) client = new WfmClient()
   return client
+}
+
+let auctionClient: WfmAuctionsClient | null = null
+export function getAuctions(): WfmAuctionsClient {
+  if (!auctionClient) auctionClient = new WfmAuctionsClient()
+  return auctionClient
+}
+
+export interface RivenAttributeRecord {
+  slug: string
+  nameEn: string
+  nameZh: string
+  prefix: string | null
+  suffix: string | null
+  unit: string | null
+  group: string | null
+  exclusiveTo: string[]
+  positiveOnly: boolean
+}
+
+export interface RivenWeaponRecord {
+  slug: string
+  nameEn: string
+  nameZh: string
+  rivenType: string | null
+  disposition: number | null
+  reqMasteryRank: number | null
+  group: string | null
+}
+
+interface RivenData {
+  generatedAt: string
+  source: string
+  wpep?: string
+  attributes: RivenAttributeRecord[]
+  weapons: RivenWeaponRecord[]
+}
+
+let rivenData: RivenData | null = null
+function loadRiven(): RivenData {
+  if (!rivenData) rivenData = readJson<RivenData>('riven.json')
+  return rivenData
+}
+
+export function listRivenAttributes(): RivenAttributeRecord[] {
+  return loadRiven().attributes
+}
+
+function compact(value: string): string {
+  return value.normalize('NFKC').toLowerCase().replace(/[\s·._-]+/g, '')
+}
+
+export function searchRivenWeapons(query: string, limit = 12): RivenWeaponRecord[] {
+  const q = compact(query)
+  const weapons = loadRiven().weapons
+  if (!q) return [...weapons].sort((a, b) => a.nameZh.length - b.nameZh.length).slice(0, limit)
+
+  const scored: Array<{ weapon: RivenWeaponRecord; score: number }> = []
+  for (const weapon of weapons) {
+    const zh = compact(weapon.nameZh)
+    const en = compact(weapon.nameEn)
+    const slug = compact(weapon.slug)
+    let score = 0
+    if (zh.startsWith(q)) score = 100
+    else if (zh.includes(q)) score = 85
+    else if (en.startsWith(q)) score = 80
+    else if (slug.startsWith(q)) score = 70
+    else if (en.includes(q)) score = 60
+    else if (slug.includes(q)) score = 50
+    if (score > 0) scored.push({ weapon, score })
+  }
+
+  scored.sort((a, b) => b.score - a.score || a.weapon.nameZh.length - b.weapon.nameZh.length)
+  return scored.slice(0, limit).map((hit) => hit.weapon)
 }
