@@ -5,20 +5,47 @@ import { getAuctions, getRivenWeapon, listRivenAttributes } from '../../../../li
 
 export const dynamic = 'force-dynamic'
 
-// riven 满级是 R8：rank 不到 8 却出现 80%+ 的百分比词条，基本是「满级数值标成低 rank」的挂单。
+// riven 满级是 R8，词条随 rank 线性缩放：value_r ≈ 满级值 × (r+1)/9。
+// 先把低 rank 数值归一到满级（×9/(r+1)），再和该词条 R8 样本上限×1.25 比较，
+// 避免把 R4–R7 的高 roll 误判成「满级数值标成低 rank」。
 const RIVEN_MAX_RANK = 8
-const SUSPICIOUS_PERCENT = 80
+const RANK_SCALE = 9
+const CAP_MARGIN = 1.35
+const FALLBACK_CAP = 400
 
 function attributeName(slug: string, nameZh: string, rivenType: string | null): string {
   if (slug === 'fire_rate_/_attack_speed') return rivenType === 'melee' ? '攻击速度' : '射速'
   return nameZh
 }
 
-function isSuspicious(auction: RivenAuction, units: Map<string, string | null>): boolean {
+function normalizedPercent(value: number, modRank: number): number {
+  return (Math.abs(value) * RANK_SCALE) / (modRank + 1)
+}
+
+function buildCaps(auctions: RivenAuction[], units: Map<string, string | null>): Map<string, number> {
+  const caps = new Map<string, number>()
+  for (const auction of auctions) {
+    if (auction.modRank !== RIVEN_MAX_RANK) continue
+    for (const attribute of auction.attributes) {
+      if (units.get(attribute.urlName) !== 'percent') continue
+      const current = caps.get(attribute.urlName) ?? 0
+      caps.set(attribute.urlName, Math.max(current, Math.abs(attribute.value)))
+    }
+  }
+  return caps
+}
+
+function isSuspicious(
+  auction: RivenAuction,
+  units: Map<string, string | null>,
+  caps: Map<string, number>,
+): boolean {
   if (auction.modRank === null || auction.modRank >= RIVEN_MAX_RANK) return false
-  return auction.attributes.some(
-    (attribute) => units.get(attribute.urlName) === 'percent' && attribute.value > SUSPICIOUS_PERCENT,
-  )
+  return auction.attributes.some((attribute) => {
+    if (units.get(attribute.urlName) !== 'percent') return false
+    const cap = caps.has(attribute.urlName) ? caps.get(attribute.urlName)! * CAP_MARGIN : FALLBACK_CAP
+    return normalizedPercent(attribute.value, auction.modRank!) > cap
+  })
 }
 
 export async function GET(request: Request) {
@@ -37,6 +64,8 @@ export async function GET(request: Request) {
     const auctions = await getAuctions().search({ weapon: weaponSlug, positive, negative, sortBy })
     const attributeRecords = new Map(listRivenAttributes().map((attribute) => [attribute.slug, attribute]))
     const units = new Map(listRivenAttributes().map((attribute) => [attribute.slug, attribute.unit]))
+
+    const caps = buildCaps(auctions, units)
 
     const rows = auctions.map((auction) => {
       const attributes = auction.attributes.map((attribute) => {
@@ -60,7 +89,7 @@ export async function GET(request: Request) {
         reputation: auction.owner.reputation,
         reRolls: auction.reRolls,
         modRank: auction.modRank,
-        suspicious: isSuspicious(auction, units),
+        suspicious: isSuspicious(auction, units, caps),
         attributes,
       }
     })

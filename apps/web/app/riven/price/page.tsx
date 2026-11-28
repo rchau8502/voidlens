@@ -65,7 +65,8 @@ const STATUS_LABEL: Record<Row['status'], string> = {
 function formatValue(value: number, unit: string | null): string {
   if (unit === 'multiply') return `x${value}`
   const sign = value > 0 ? '+' : value < 0 ? '−' : ''
-  return `${sign}${Math.abs(value)}${unit === 'percent' ? '%' : ''}`
+  const suffix = unit === 'percent' ? '%' : unit === 'seconds' ? ' 秒' : ''
+  return `${sign}${Math.abs(value)}${suffix}`
 }
 
 export default function RivenPricePage() {
@@ -291,7 +292,7 @@ export default function RivenPricePage() {
                       <span key={`${row.id}-${index}`} style={{ marginRight: 8, whiteSpace: 'nowrap' }}>
                         <span style={{ color: attribute.positive ? '#8fe3a4' : '#ff8f8f' }}>
                           {formatValue(attribute.value, attribute.unit)}
-                        </span>
+                        </span>{' '}
                         {attribute.nameZh}
                       </span>
                     ))}
