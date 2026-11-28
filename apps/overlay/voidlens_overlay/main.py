@@ -56,8 +56,13 @@ class App:
         self.worker = threading.Thread(target=self._work_loop, name="ocr-worker", daemon=True)
         self.worker.start()
 
-        self.hotkey = HotkeyListener(args.hotkey, self.request_capture)
-        self.hotkey.start()
+        self.hotkey: HotkeyListener | None = None
+        self.hotkey_error: str | None = None
+        try:
+            self.hotkey = HotkeyListener(args.hotkey, self.request_capture)
+            self.hotkey.start()
+        except RuntimeError as exc:  # 热键被占用等
+            self.hotkey_error = str(exc)
 
         self.watcher: LogWatcher | None = None
         if args.auto:
@@ -90,9 +95,7 @@ class App:
         band = capture.upscale_for_ocr(band)
         try:
             ocr_result = ocr_module.recognize(band)
-        except ocr_module.OcrUnavailable as exc:
-            if str(exc) == "no-language":
-                raise
+        except ocr_module.OcrUnavailable:
             self.results.put(("error", ocr_module.ocr_language_hint()))
             return
 
@@ -167,15 +170,21 @@ class App:
 
     # ---- 生命周期 -------------------------------------------------
     def run(self) -> None:
+        if self.hotkey_error:
+            self.overlay.set_status("热键不可用", "warn")
+            self.overlay.set_message(
+                f"{self.hotkey_error}。可用「重新识别」按钮，或用 --hotkey ctrl+alt+t 换组合。"
+            )
         self.overlay.root.after(150, self.poll_results)
         self.overlay.run()
 
     def shutdown(self) -> None:
         self._closing = True
-        try:
-            self.hotkey.stop()
-        except Exception:  # noqa: BLE001
-            pass
+        if self.hotkey:
+            try:
+                self.hotkey.stop()
+            except Exception:  # noqa: BLE001
+                pass
         if self.watcher:
             self.watcher.stop()
         self.requests.put(None)

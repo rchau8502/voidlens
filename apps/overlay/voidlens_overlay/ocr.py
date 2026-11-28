@@ -12,7 +12,7 @@ from dataclasses import dataclass
 
 from PIL import Image
 
-PREFERRED_LANGUAGES = ("zh-Hans", "zh-Hant", "en-US")
+PREFERRED_LANGUAGES = ("zh-Hans", "zh-Hant")
 
 
 class OcrUnavailable(RuntimeError):
