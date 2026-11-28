@@ -37,8 +37,10 @@ cd apps/overlay/macos
 open dist/VoidLensOverlay.app
 ```
 
-- `Ctrl+Alt+R` 识别鼠标所在那块屏幕中央的奖励区，`Esc` 隐藏；小窗置顶、可拖动。
-- 首次识别前需要在 系统设置 → 隐私与安全性 → 屏幕与系统音频录制 里允许 VoidLensOverlay（macOS 14+）。
+- `Ctrl+Alt+R` 识别鼠标所在那块屏幕中央的奖励区（可用 `--hotkey ctrl+alt+t` 换键），`Esc` 隐藏；小窗置顶、可拖动。
+- 首次识别前需要在 系统设置 → 隐私与安全性 → 屏幕与系统音频录制 里允许 VoidLensOverlay（macOS 14+）。**勾选后必须退出并重新打开程序**才会生效。
+- 构建脚本用 ad-hoc 签名；每次重新构建后签名会变，可能需要重新授权屏幕录制。分发给其他人需要用固定的 Developer ID 签名。
+- 首次识别要加载系统 OCR 模型，约 20 秒，之后单屏约 1 秒。
 - 无窗口自测：
 
 ```bash

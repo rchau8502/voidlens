@@ -48,7 +48,7 @@ enum AnalyzeError: Error, LocalizedError {
     var errorDescription: String? {
         switch self {
         case .screenPermission:
-            return "需要屏幕录制权限：系统设置 → 隐私与安全性 → 屏幕录制，勾选运行本程序的终端或本程序，然后重试。"
+            return "需要屏幕录制权限：系统设置 → 隐私与安全性 → 屏幕与系统音频录制 → 勾选 VoidLensOverlay（或启动它的终端）。授权后请退出并重新打开本程序再试。"
         case .noImage:
             return "抓屏失败：请确认游戏使用窗口化或无边框全屏。"
         case .ocr(let message):
@@ -185,7 +185,11 @@ func matchOCR(_ raw: String, items: [Item], limit: Int = 3) -> [Match] {
 func pickRewards(lines: [String], items: [Item], maxRewards: Int = 4) -> [Match] {
     var seen: [String: Match] = [:]
     for line in lines {
-        for match in matchOCR(line, items: items, limit: 1) where match.confidence != "low" {
+        let candidates = matchOCR(line, items: items, limit: 2).filter { $0.confidence != "low" }
+        guard let best = candidates.first else { continue }
+        for match in candidates {
+            // 同一行只额外接受与最佳候选接近的第二个结果，避免相邻遗物被误当奖励。
+            if match.item.slug != best.item.slug && match.score < best.score - 0.03 { continue }
             if let current = seen[match.item.slug] {
                 if match.score > current.score { seen[match.item.slug] = match }
             } else {
@@ -271,8 +275,9 @@ func mouseLocationCG() -> CGPoint {
 func displayUnderMouse() -> CGDirectDisplayID {
     let point = mouseLocationCG()
     var count: UInt32 = 0
-    var displays = [CGDirectDisplayID](repeating: 0, count: 8)
-    if CGGetActiveDisplayList(8, &displays, &count) == .success {
+    guard CGGetActiveDisplayList(0, nil, &count) == .success, count > 0 else { return CGMainDisplayID() }
+    var displays = [CGDirectDisplayID](repeating: 0, count: Int(count))
+    if CGGetActiveDisplayList(count, &displays, &count) == .success {
         for index in 0..<Int(count) {
             let bounds = CGDisplayBounds(displays[index])
             if bounds.contains(point) { return displays[index] }
@@ -280,6 +285,9 @@ func displayUnderMouse() -> CGDirectDisplayID {
     }
     return CGMainDisplayID()
 }
+
+/// 悬浮窗自身窗口号：抓屏时排除，避免把面板上的文字 OCR 进去。
+var ownWindowNumber: CGWindowID = 0
 
 func captureScreen() throws -> CGImage {
     if !CGPreflightScreenCaptureAccess() {
@@ -299,7 +307,8 @@ func captureScreen() throws -> CGImage {
             guard let display = content.displays.first(where: { $0.frame.contains(point) }) ?? content.displays.first else {
                 throw AnalyzeError.noImage
             }
-            let filter = SCContentFilter(display: display, excludingWindows: [])
+            let ownWindows = content.windows.filter { $0.windowID == ownWindowNumber }
+            let filter = SCContentFilter(display: display, excludingWindows: ownWindows)
             let config = SCStreamConfiguration()
             config.width = display.width
             config.height = display.height
@@ -331,6 +340,8 @@ func cropRewardBand(_ image: CGImage, fractions: (Double, Double, Double, Double
 // MARK: - 价格（warframe.market v2，只读，2 req/s）
 
 final class Pricing {
+    static let shared = Pricing()
+
     private var cache: [String: (Date, Price)] = [:]
     private let userAgent = "voidlens-overlay/0.1 (+https://github.com/rchau8502/voidlens)"
     private var lastRequest = Date.distantPast
@@ -431,7 +442,7 @@ func analyze(image: CGImage, index: ItemIndex, withPrices: Bool) throws -> Analy
     let matches = pickRewards(lines: lines, items: index.items)
     var prices: [String: Price] = [:]
     if withPrices {
-        let pricing = Pricing()
+        let pricing = Pricing.shared
         for match in matches {
             if let price = pricing.price(for: match.item.slug) {
                 prices[match.item.slug] = price
@@ -500,6 +511,18 @@ func runHeadless(imagePath: String, itemsPath: String, withPrices: Bool, json: B
 final class OverlayPanel: NSPanel {
     override var canBecomeKey: Bool { true }
     override var canBecomeMain: Bool { false }
+
+    override func cancelOperation(_ sender: Any?) {
+        orderOut(nil)
+    }
+
+    override func keyDown(with event: NSEvent) {
+        if event.keyCode == 53 { // Esc
+            orderOut(nil)
+            return
+        }
+        super.keyDown(with: event)
+    }
 }
 
 final class OverlayController {
@@ -582,7 +605,8 @@ final class OverlayController {
     }
 
     private func placeBottomRight() {
-        guard let screen = NSScreen.main else { return }
+        let mouse = NSEvent.mouseLocation
+        guard let screen = NSScreen.screens.first(where: { $0.frame.contains(mouse) }) ?? NSScreen.main else { return }
         let visible = screen.visibleFrame
         let size = panel.frame.size
         panel.setFrameOrigin(NSPoint(x: visible.maxX - size.width - 24, y: visible.minY + 80))
@@ -592,7 +616,13 @@ final class OverlayController {
     @objc private func handleHide() { panel.orderOut(nil) }
 
     func show() {
-        panel.orderFrontRegardless()
+        panel.sharingType = .none
+        panel.makeKeyAndOrderFront(nil)
+        ownWindowNumber = CGWindowID(panel.windowNumber)
+    }
+
+    func setHotkeyHint(_ label: String) {
+        subtitleLabel.stringValue = "\(label) 识别鼠标所在屏幕 · 首次加载模型约 20 秒"
     }
 
     func setStatus(_ text: String, tone: String = "dim") {
@@ -663,6 +693,58 @@ final class OverlayController {
     }
 }
 
+// MARK: - 热键
+
+struct HotkeySpec {
+    let keyCode: UInt32
+    let modifiers: UInt32
+    let label: String
+}
+
+private let hotkeyKeyCodes: [Character: UInt32] = {
+    let pairs: [(Character, Int)] = [
+        ("A", kVK_ANSI_A), ("B", kVK_ANSI_B), ("C", kVK_ANSI_C), ("D", kVK_ANSI_D),
+        ("E", kVK_ANSI_E), ("F", kVK_ANSI_F), ("G", kVK_ANSI_G), ("H", kVK_ANSI_H),
+        ("I", kVK_ANSI_I), ("J", kVK_ANSI_J), ("K", kVK_ANSI_K), ("L", kVK_ANSI_L),
+        ("M", kVK_ANSI_M), ("N", kVK_ANSI_N), ("O", kVK_ANSI_O), ("P", kVK_ANSI_P),
+        ("Q", kVK_ANSI_Q), ("R", kVK_ANSI_R), ("S", kVK_ANSI_S), ("T", kVK_ANSI_T),
+        ("U", kVK_ANSI_U), ("V", kVK_ANSI_V), ("W", kVK_ANSI_W), ("X", kVK_ANSI_X),
+        ("Y", kVK_ANSI_Y), ("Z", kVK_ANSI_Z),
+        ("0", kVK_ANSI_0), ("1", kVK_ANSI_1), ("2", kVK_ANSI_2), ("3", kVK_ANSI_3),
+        ("4", kVK_ANSI_4), ("5", kVK_ANSI_5), ("6", kVK_ANSI_6), ("7", kVK_ANSI_7),
+        ("8", kVK_ANSI_8), ("9", kVK_ANSI_9),
+    ]
+    var map: [Character: UInt32] = [:]
+    for (character, code) in pairs { map[character] = UInt32(code) }
+    return map
+}()
+
+/// 解析 `--hotkey ctrl+alt+t`；修饰键至少一个，主键支持字母、数字、Space、Enter。
+func parseHotkey(_ raw: String) -> HotkeySpec? {
+    let parts = raw.lowercased().split(separator: "+").map(String.init)
+    guard parts.count >= 2, let keyName = parts.last else { return nil }
+    var modifiers: UInt32 = 0
+    var labels: [String] = []
+    for part in parts.dropLast() {
+        switch part {
+        case "ctrl", "control": modifiers |= UInt32(controlKey); labels.append("Ctrl")
+        case "alt", "option", "opt": modifiers |= UInt32(optionKey); labels.append("Alt")
+        case "shift": modifiers |= UInt32(shiftKey); labels.append("Shift")
+        case "cmd", "command": modifiers |= UInt32(cmdKey); labels.append("Cmd")
+        default: return nil
+        }
+    }
+    guard modifiers != 0 else { return nil }
+    if keyName.count == 1, let character = keyName.uppercased().first, let code = hotkeyKeyCodes[character] {
+        return HotkeySpec(keyCode: code, modifiers: modifiers, label: (labels + [String(character)]).joined(separator: "+"))
+    }
+    switch keyName {
+    case "space": return HotkeySpec(keyCode: UInt32(kVK_Space), modifiers: modifiers, label: (labels + ["Space"]).joined(separator: "+"))
+    case "enter", "return": return HotkeySpec(keyCode: UInt32(kVK_Return), modifiers: modifiers, label: (labels + ["Enter"]).joined(separator: "+"))
+    default: return nil
+    }
+}
+
 // MARK: - 应用
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
@@ -671,6 +753,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var hotKeyRef: EventHotKeyRef?
     private var busy = false
     private var itemsPath: String = ""
+    private var hotkey = HotkeySpec(keyCode: UInt32(kVK_ANSI_R), modifiers: UInt32(controlKey | optionKey), label: "Ctrl+Alt+R")
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         itemsPath = resolveItemsPath()
@@ -682,8 +765,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             return
         }
 
+        if let hotkeyIndex = CommandLine.arguments.firstIndex(of: "--hotkey"), hotkeyIndex + 1 < CommandLine.arguments.count {
+            if let parsed = parseHotkey(CommandLine.arguments[hotkeyIndex + 1]) {
+                hotkey = parsed
+            } else {
+                FileHandle.standardError.write("无法解析 --hotkey，使用默认 Ctrl+Alt+R\n".data(using: .utf8)!)
+            }
+        }
+
         overlay = OverlayController(onRefresh: { [weak self] in self?.refresh() })
-        overlay.setStatus("待命：奖励界面按 Ctrl+Alt+R")
+        overlay.setHotkeyHint(hotkey.label)
+        if CGPreflightScreenCaptureAccess() {
+            overlay.setStatus("待命：奖励界面按 \(hotkey.label) 识别")
+        } else {
+            overlay.setStatus("录屏未授权：系统设置勾选后退出重开", tone: "warn")
+        }
         installHotkey()
         installEscMonitor()
     }
@@ -709,15 +805,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         InstallEventHandler(GetApplicationEventTarget(), handler, 1, &eventType, nil, nil)
         let hotKeyID = EventHotKeyID(signature: OSType(0x564C4E53), id: 1)
         let status = RegisterEventHotKey(
-            UInt32(kVK_ANSI_R),
-            UInt32(controlKey | optionKey),
+            hotkey.keyCode,
+            hotkey.modifiers,
             hotKeyID,
             GetApplicationEventTarget(),
             0,
             &hotKeyRef
         )
         if status != noErr {
-            overlay.setStatus("热键不可用（Ctrl+Alt+R 被占用）", tone: "warn")
+            overlay.setStatus("热键不可用（\(hotkey.label) 被占用），用 --hotkey ctrl+alt+t 换一个", tone: "warn")
         }
     }
 

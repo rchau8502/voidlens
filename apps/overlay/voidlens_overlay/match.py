@@ -147,8 +147,13 @@ def pick_rewards(raw_lines: list[str], items: list[Item], max_rewards: int = 4) 
     """从一屏 OCR 行里挑出最多 4 个奖励候选，按分数与去重。"""
     seen: dict[str, Match] = {}
     for line in raw_lines:
-        for match in match_ocr(line, items, limit=2):
-            if match.confidence == "low":
+        candidates = [m for m in match_ocr(line, items, limit=2) if m.confidence != "low"]
+        if not candidates:
+            continue
+        best = candidates[0]
+        for match in candidates:
+            # 同一行只额外接受与最佳候选接近的第二个结果，避免相邻遗物被误当奖励。
+            if match.item.slug != best.item.slug and match.score < best.score - 0.03:
                 continue
             current = seen.get(match.item.slug)
             if current is None or match.score > current.score:
