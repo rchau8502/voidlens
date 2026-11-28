@@ -18,15 +18,27 @@ interface Weapon {
   rivenType: string | null
 }
 
+interface RowAttribute {
+  slug: string
+  nameZh: string
+  value: number
+  unit: string | null
+  positive: boolean
+}
+
 interface Row {
   id: string
   price: number | null
+  buyoutPrice: number | null
+  startingPrice: number | null
   isDirectSell: boolean
   seller: string
   status: 'online' | 'ingame' | 'offline'
   reputation: number
   reRolls: number | null
-  attributes: Array<{ nameZh: string; value: number; unit: string | null; positive: boolean }>
+  modRank: number | null
+  suspicious: boolean
+  attributes: RowAttribute[]
 }
 
 interface Stats {
@@ -37,10 +49,23 @@ interface Stats {
   median: number | null
 }
 
+interface Samples {
+  total: number
+  buyout: number
+  auction: number
+  suspicious: number
+}
+
 const STATUS_LABEL: Record<Row['status'], string> = {
   online: '在线',
   ingame: '游戏中',
   offline: '离线',
+}
+
+function formatValue(value: number, unit: string | null): string {
+  if (unit === 'multiply') return `x${value}`
+  const sign = value > 0 ? '+' : value < 0 ? '−' : ''
+  return `${sign}${Math.abs(value)}${unit === 'percent' ? '%' : ''}`
 }
 
 export default function RivenPricePage() {
@@ -52,6 +77,7 @@ export default function RivenPricePage() {
   const [negative, setNegative] = useState<string[]>([])
   const [sort, setSort] = useState<'price_asc' | 'price_desc'>('price_asc')
   const [stats, setStats] = useState<Stats | null>(null)
+  const [samples, setSamples] = useState<Samples | null>(null)
   const [rows, setRows] = useState<Row[]>([])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
@@ -104,10 +130,12 @@ export default function RivenPricePage() {
       const data = await response.json()
       if (!response.ok) throw new Error(data.error ?? '查询失败')
       setStats(data.stats as Stats)
+      setSamples(data.samples as Samples)
       setRows(data.auctions as Row[])
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err))
       setStats(null)
+      setSamples(null)
       setRows([])
     } finally {
       setLoading(false)
@@ -118,7 +146,7 @@ export default function RivenPricePage() {
     <>
       <h1>紫卡估价</h1>
       <p className="sub">
-        选武器和词条，直接查 warframe.market 紫卡拍卖的在售价。价格取一口价（直售）或起拍价，统计最低价、P25、中位价。
+        选武器和词条，直接查 warframe.market 紫卡拍卖的在售价。统计只算一口价直售，竞拍单单独标记，数值异常的低 rank 挂单不计入分位。
       </p>
 
       <div className="panel" style={{ maxWidth: 760, marginLeft: 0 }}>
@@ -147,6 +175,7 @@ export default function RivenPricePage() {
                   setPositive([])
                   setNegative([])
                   setStats(null)
+                  setSamples(null)
                   setRows([])
                 }}
               >
@@ -213,33 +242,45 @@ export default function RivenPricePage() {
 
       {error && <div className="notice" style={{ marginTop: 18 }}>{error}</div>}
 
-      {stats && (
+      {stats && samples && (
         <div className="panel" style={{ marginTop: 20 }}>
           <div className="chips">
-            <span className="chip">在售 {stats.count} 条</span>
+            <span className="chip">一口价 {samples.buyout}</span>
+            <span className="chip">竞拍 {samples.auction}</span>
+            {samples.suspicious > 0 && <span className="chip">异常 {samples.suspicious}</span>}
             <span className="chip">在线 {stats.onlineCount}</span>
             <span className="chip">最低 {stats.min ?? '—'}p</span>
             <span className="chip">P25 {stats.p25 ?? '—'}p</span>
             <span className="chip active">中位 {stats.median ?? '—'}p</span>
           </div>
           <p className="hint" style={{ marginTop: 10 }}>
-            WM 拍卖固定最多返回 100 条、没有分页；下面是按价格排序的前 20 条。
+            分位只算一口价直售、且剔除数值异常单；竞拍起拍价不参与统计。WM 固定最多返回 100 条，下表全部列出。
           </p>
 
           <table className="orders" style={{ marginTop: 12 }}>
             <thead>
               <tr>
                 <th>价格</th>
+                <th>类型</th>
                 <th>卖家</th>
                 <th>状态</th>
                 <th>词条</th>
+                <th>等级</th>
                 <th>重洗</th>
               </tr>
             </thead>
             <tbody>
               {rows.map((row) => (
-                <tr key={row.id}>
-                  <td>{row.price === null ? '—' : `${row.price}p`}</td>
+                <tr key={row.id} style={row.suspicious ? { opacity: 0.55 } : undefined}>
+                  <td>
+                    {row.price === null ? '—' : `${row.price}p`}
+                    {row.suspicious && (
+                      <span style={{ color: '#ff8f8f', marginLeft: 6, fontSize: 12 }} title="低 rank 却出现满级数值，疑似挂单标注错误">
+                        异常
+                      </span>
+                    )}
+                  </td>
+                  <td>{row.isDirectSell ? '一口价' : '竞拍'}</td>
                   <td>
                     {row.seller}
                     <span className="hint" style={{ marginLeft: 6 }}>声望 {row.reputation}</span>
@@ -249,14 +290,13 @@ export default function RivenPricePage() {
                     {row.attributes.map((attribute, index) => (
                       <span key={`${row.id}-${index}`} style={{ marginRight: 8, whiteSpace: 'nowrap' }}>
                         <span style={{ color: attribute.positive ? '#8fe3a4' : '#ff8f8f' }}>
-                          {attribute.positive ? '+' : '−'}
-                          {attribute.value}
-                          {attribute.unit === 'percent' ? '%' : ''}
+                          {formatValue(attribute.value, attribute.unit)}
                         </span>
                         {attribute.nameZh}
                       </span>
                     ))}
                   </td>
+                  <td>{row.modRank === null ? '—' : `R${row.modRank}`}</td>
                   <td>{row.reRolls ?? '—'}</td>
                 </tr>
               ))}

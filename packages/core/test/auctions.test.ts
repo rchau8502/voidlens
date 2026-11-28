@@ -71,6 +71,14 @@ describe('summarizeAuctions', () => {
     expect(stats.median).toBe(25)
   })
 
+  it('buyout 模式只统计一口价', () => {
+    const auctionOnly = normalizeAuction(rawAuction({ is_direct_sell: false, buyout_price: null, starting_price: 1 }))
+    const stats = summarizeAuctions([auction(10), auction(20), auctionOnly], { mode: 'buyout' })
+    expect(stats.count).toBe(2)
+    expect(stats.min).toBe(10)
+    expect(stats.median).toBe(15)
+  })
+
   it('没有价格时返回 null', () => {
     const bare = normalizeAuction(rawAuction({ buyout_price: null, starting_price: null }))
     expect(auctionPrice(bare)).toBeNull()

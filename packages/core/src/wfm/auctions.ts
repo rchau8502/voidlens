@@ -121,12 +121,25 @@ export function auctionPrice(auction: RivenAuction): number | null {
   return null
 }
 
-export function summarizeAuctions(auctions: RivenAuction[]): RivenAuctionStats {
-  const priced = auctions.map(auctionPrice).filter((price): price is number => price !== null)
+export interface SummarizeOptions {
+  /** buyout：只统计一口价直售（社区看紫卡的默认口径）；any：一口价 + 竞拍起拍价。 */
+  mode?: 'any' | 'buyout'
+}
+
+export function summarizeAuctions(
+  auctions: RivenAuction[],
+  options: SummarizeOptions = {},
+): RivenAuctionStats {
+  const mode = options.mode ?? 'any'
+  const eligible =
+    mode === 'buyout'
+      ? auctions.filter((auction) => auction.isDirectSell && auction.buyoutPrice !== null && auction.buyoutPrice > 0)
+      : auctions
+  const priced = eligible.map(auctionPrice).filter((price): price is number => price !== null)
   const sorted = [...priced].sort((a, b) => a - b)
-  const online = auctions.filter((auction) => auction.owner.status !== 'offline').length
+  const online = eligible.filter((auction) => auction.owner.status !== 'offline').length
   return {
-    count: auctions.length,
+    count: eligible.length,
     onlineCount: online,
     min: sorted[0] ?? null,
     p25: percentile(sorted, 0.25),

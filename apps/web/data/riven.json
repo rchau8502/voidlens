@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-11-28T00:42:02.418Z",
-  "source": "warframe.market v2 /riven/attributes + /riven/weapons; zh: wpep dict.zh (locTag) + community fallback",
+  "generatedAt": "2026-11-28T00:49:06.987Z",
+  "source": "warframe.market v2 /riven/attributes + /riven/weapons (Language: zh-hans); weapon zh prefers wpep dict.zh",
   "wpep": "0.6.13",
   "attributes": [
     {
@@ -84,7 +84,7 @@
     {
       "slug": "recoil",
       "nameEn": "Weapon Recoil",
-      "nameZh": "武器后坐力",
+      "nameZh": "后坐力",
       "prefix": "Zeti",
       "suffix": "Mag",
       "unit": "percent",
@@ -307,7 +307,7 @@
     {
       "slug": "fire_rate_/_attack_speed",
       "nameEn": "Fire Rate / Attack Speed",
-      "nameZh": "射速（弓类武器效果加倍）",
+      "nameZh": "射速/攻击速度",
       "prefix": "Croni",
       "suffix": "Dra",
       "unit": "percent",
@@ -373,7 +373,7 @@
     {
       "slug": "combo_duration",
       "nameEn": "Combo Duration",
-      "nameZh": "秒连击持续时间",
+      "nameZh": "连击持续时间",
       "prefix": "Tempi",
       "suffix": "Nem",
       "unit": "seconds",
@@ -415,7 +415,7 @@
     {
       "slug": "chance_to_gain_combo_count",
       "nameEn": "Chance to Gain Combo Count",
-      "nameZh": "的几率来获得连击数",
+      "nameZh": "获得连击数的几率",
       "prefix": "",
       "suffix": "",
       "unit": "percent",
@@ -468,7 +468,7 @@
     {
       "slug": "damage_to_orokin",
       "nameEn": "Damage to Orokin",
-      "nameZh": "对 Orokin 伤害",
+      "nameZh": "对奥罗金的伤害",
       "prefix": "Effi",
       "suffix": "Tas",
       "unit": "multiply",
@@ -479,7 +479,7 @@
     {
       "slug": "damage_to_scaldra",
       "nameEn": "Damage to Scaldra",
-      "nameZh": "对 Scaldra 伤害",
+      "nameZh": "对炽蛇军的伤害",
       "prefix": "Exsi",
       "suffix": "Llo",
       "unit": "multiply",
@@ -490,7 +490,7 @@
     {
       "slug": "damage_to_techrot",
       "nameEn": "Damage to Techrot",
-      "nameZh": "对 Techrot 伤害",
+      "nameZh": "对科腐者的伤害",
       "prefix": "Muti",
       "suffix": "Gia",
       "unit": "multiply",
@@ -512,7 +512,7 @@
     {
       "slug": "heavy_attack_wind_up_speed",
       "nameEn": "Heavy Attack Wind Up Speed",
-      "nameZh": "重击蓄力速度",
+      "nameZh": "重击准备速度",
       "prefix": "Laci",
       "suffix": "Nus",
       "unit": "percent",
@@ -526,7 +526,7 @@
     {
       "slug": "magazine_reloaded_s_when_holstered",
       "nameEn": "Magazine Reloaded/s when Holstered",
-      "nameZh": "收起时弹匣装填",
+      "nameZh": "收起武器时弹匣每秒自动装填",
       "prefix": "Parci",
       "suffix": "Pia",
       "unit": "percent",
@@ -553,7 +553,7 @@
     {
       "slug": "melee_damage_on_heavy_attack",
       "nameEn": "Melee Damage on Heavy Attack",
-      "nameZh": "重击伤害",
+      "nameZh": "在重击时的近战伤害",
       "prefix": "Laci",
       "suffix": "Nus",
       "unit": "percent",
@@ -567,7 +567,7 @@
     {
       "slug": "parry_angle",
       "nameEn": "Parry Angle",
-      "nameZh": "格挡角度",
+      "nameZh": "招架角度",
       "prefix": "Laci",
       "suffix": "Nus",
       "unit": null,
@@ -606,7 +606,7 @@
     {
       "slug": "status_damage",
       "nameEn": "Status Damage",
-      "nameZh": "状态伤害",
+      "nameZh": "异常状态伤害",
       "prefix": "Plaga",
       "suffix": "Mna",
       "unit": "percent",
@@ -4381,7 +4381,7 @@
     {
       "slug": "vinquibus_melee",
       "nameEn": "Vinquibus (Melee)",
-      "nameZh": "Vinquibus (Melee)",
+      "nameZh": "制胜者 (近战)",
       "rivenType": "melee",
       "disposition": 0.5,
       "reqMasteryRank": 14,
@@ -4426,7 +4426,7 @@
     {
       "slug": "nunchasa",
       "nameEn": "Nunchasa",
-      "nameZh": "Nunchasa",
+      "nameZh": "霜冥差",
       "rivenType": "rifle",
       "disposition": 0.5,
       "reqMasteryRank": 14,
@@ -4435,7 +4435,7 @@
     {
       "slug": "aksondol",
       "nameEn": "Aksondol",
-      "nameZh": "Aksondol",
+      "nameZh": "寒怨刺",
       "rivenType": "pistol",
       "disposition": 0.5,
       "reqMasteryRank": 14,

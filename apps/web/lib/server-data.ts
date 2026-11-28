@@ -135,3 +135,11 @@ export function searchRivenWeapons(query: string, limit = 12): RivenWeaponRecord
   scored.sort((a, b) => b.score - a.score || a.weapon.nameZh.length - b.weapon.nameZh.length)
   return scored.slice(0, limit).map((hit) => hit.weapon)
 }
+
+let rivenWeaponsBySlug: Map<string, RivenWeaponRecord> | null = null
+export function getRivenWeapon(slug: string): RivenWeaponRecord | undefined {
+  if (!rivenWeaponsBySlug) {
+    rivenWeaponsBySlug = new Map(loadRiven().weapons.map((weapon) => [weapon.slug, weapon]))
+  }
+  return rivenWeaponsBySlug.get(slug)
+}
