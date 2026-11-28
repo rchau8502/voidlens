@@ -1,10 +1,19 @@
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import Link from 'next/link'
 import './globals.css'
 
 export const metadata: Metadata = {
-  title: 'VoidLens · 中文 Warframe 助手',
-  description: '中文查价、遗物规划、交易速查。基于 warframe.market 与官方导出数据。',
+  title: {
+    default: 'VoidLens · 中文 Warframe 助手',
+    template: '%s · VoidLens',
+  },
+  description: '中文查价、遗物规划、紫卡解析与估价。数据来自 warframe.market 与官方导出，只读、不注入游戏。',
+  applicationName: 'VoidLens 虚空透镜',
+}
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -24,7 +33,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </header>
         <main>{children}</main>
         <footer>
-          数据来自 warframe.market（只读）· 不注入游戏、不自动点击 · 中文社区项目 · 非 Digital Extremes 官方产品
+          数据来自 warframe.market 与官方导出（只读）· 不注入游戏、不自动点击 · 玩家自制，非 Digital Extremes 官方产品
+          <br />
+          <Link href="/about">免责声明 / 数据来源 / 隐私</Link>
         </footer>
       </body>
     </html>

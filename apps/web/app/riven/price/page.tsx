@@ -62,6 +62,12 @@ const STATUS_LABEL: Record<Row['status'], string> = {
   offline: '离线',
 }
 
+const EXAMPLE_COMBOS = [
+  { label: '绝路 + 暴击几率', weapon: 'rubico', positive: 'critical_chance' },
+  { label: '太始弓 + 多重射击', weapon: 'nataruk', positive: 'multishot' },
+  { label: '杀星 + 暴击几率', weapon: 'kulstar', positive: 'critical_chance' },
+]
+
 function formatValue(value: number, unit: string | null): string {
   if (unit === 'multiply') return `x${value}`
   const sign = value > 0 ? '+' : value < 0 ? '−' : ''
@@ -113,6 +119,31 @@ export default function RivenPricePage() {
   const positiveOptions = visibleAttributes
   const negativeOptions = visibleAttributes.filter((attribute) => !attribute.positiveOnly)
 
+  function clearResults() {
+    setStats(null)
+    setSamples(null)
+    setRows([])
+  }
+
+  function pickWeapon(option: Weapon, pos: string[] = [], neg: string[] = []) {
+    setWeapon(option)
+    setQuery(option.nameZh)
+    setPositive(pos)
+    setNegative(neg)
+    clearResults()
+  }
+
+  async function applyExample(example: (typeof EXAMPLE_COMBOS)[number]) {
+    try {
+      const response = await fetch(`/api/riven/meta?q=${encodeURIComponent(example.weapon)}`)
+      const data = (await response.json()) as { weapons: Weapon[] }
+      const found = data.weapons.find((option) => option.slug === example.weapon) ?? data.weapons[0]
+      if (found) pickWeapon(found, [example.positive])
+    } catch {
+      setError('示例加载失败，直接搜武器名就行。')
+    }
+  }
+
   function toggle(list: string[], slug: string, max: number, setter: (next: string[]) => void) {
     if (list.includes(slug)) {
       setter(list.filter((item) => item !== slug))
@@ -135,9 +166,7 @@ export default function RivenPricePage() {
       setRows(data.auctions as Row[])
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err))
-      setStats(null)
-      setSamples(null)
-      setRows([])
+      clearResults()
     } finally {
       setLoading(false)
     }
@@ -161,25 +190,36 @@ export default function RivenPricePage() {
               setQuery(event.target.value)
               setWeapon(null)
             }}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter' && weapons.length > 0) {
+                event.preventDefault()
+                pickWeapon(weapons[0])
+              }
+            }}
             placeholder="例如：绝路 / nataruk / 杀星"
           />
         </div>
+
+        {!weapon && (
+          <p className="hint" style={{ marginTop: 4 }}>
+            试试：
+            {EXAMPLE_COMBOS.map((example) => (
+              <button
+                key={example.label}
+                className="chip"
+                style={{ marginRight: 6 }}
+                onClick={() => void applyExample(example)}
+              >
+                {example.label}
+              </button>
+            ))}
+          </p>
+        )}
+
         {!weapon && weapons.length > 0 && (
           <div className="chips" style={{ marginTop: 10 }}>
             {weapons.map((option) => (
-              <button
-                key={option.slug}
-                className="chip"
-                onClick={() => {
-                  setWeapon(option)
-                  setQuery(option.nameZh)
-                  setPositive([])
-                  setNegative([])
-                  setStats(null)
-                  setSamples(null)
-                  setRows([])
-                }}
-              >
+              <button key={option.slug} className="chip" onClick={() => pickWeapon(option)}>
                 {option.nameZh}
                 <span style={{ opacity: 0.5, marginLeft: 6, fontSize: 12 }}>{option.nameEn}</span>
               </button>
@@ -246,63 +286,70 @@ export default function RivenPricePage() {
       {stats && samples && (
         <div className="panel" style={{ marginTop: 20 }}>
           <div className="chips">
-            <span className="chip">一口价 {samples.buyout}</span>
-            <span className="chip">竞拍 {samples.auction}</span>
-            {samples.suspicious > 0 && <span className="chip">异常 {samples.suspicious}</span>}
-            <span className="chip">在线 {stats.onlineCount}</span>
-            <span className="chip">最低 {stats.min ?? '—'}p</span>
-            <span className="chip">P25 {stats.p25 ?? '—'}p</span>
-            <span className="chip active">中位 {stats.median ?? '—'}p</span>
+            <span className="chip static">一口价 {samples.buyout}</span>
+            <span className="chip static">竞拍 {samples.auction}</span>
+            {samples.suspicious > 0 && <span className="chip static">异常 {samples.suspicious}</span>}
+            <span className="chip static">在线 {stats.onlineCount}</span>
+            <span className="chip static">最低 {stats.min ?? '—'}p</span>
+            <span className="chip static">P25 {stats.p25 ?? '—'}p</span>
+            <span className="chip static active">中位 {stats.median ?? '—'}p</span>
           </div>
           <p className="hint" style={{ marginTop: 10 }}>
             分位只算一口价直售、且剔除数值异常单；竞拍起拍价不参与统计。WM 固定最多返回 100 条，下表全部列出。
           </p>
 
-          <table className="orders" style={{ marginTop: 12 }}>
-            <thead>
-              <tr>
-                <th>价格</th>
-                <th>类型</th>
-                <th>卖家</th>
-                <th>状态</th>
-                <th>词条</th>
-                <th>等级</th>
-                <th>重洗</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((row) => (
-                <tr key={row.id} style={row.suspicious ? { opacity: 0.55 } : undefined}>
-                  <td>
-                    {row.price === null ? '—' : `${row.price}p`}
-                    {row.suspicious && (
-                      <span style={{ color: '#ff8f8f', marginLeft: 6, fontSize: 12 }} title="低 rank 却出现满级数值，疑似挂单标注错误">
-                        异常
-                      </span>
-                    )}
-                  </td>
-                  <td>{row.isDirectSell ? '一口价' : '竞拍'}</td>
-                  <td>
-                    {row.seller}
-                    <span className="hint" style={{ marginLeft: 6 }}>声望 {row.reputation}</span>
-                  </td>
-                  <td>{STATUS_LABEL[row.status]}</td>
-                  <td>
-                    {row.attributes.map((attribute, index) => (
-                      <span key={`${row.id}-${index}`} style={{ marginRight: 8, whiteSpace: 'nowrap' }}>
-                        <span style={{ color: attribute.positive ? '#8fe3a4' : '#ff8f8f' }}>
-                          {formatValue(attribute.value, attribute.unit)}
-                        </span>{' '}
-                        {attribute.nameZh}
-                      </span>
-                    ))}
-                  </td>
-                  <td>{row.modRank === null ? '—' : `R${row.modRank}`}</td>
-                  <td>{row.reRolls ?? '—'}</td>
+          <div className="table-scroll">
+            <table className="orders" style={{ marginTop: 12 }}>
+              <thead>
+                <tr>
+                  <th>价格</th>
+                  <th>类型</th>
+                  <th>卖家</th>
+                  <th>状态</th>
+                  <th>词条</th>
+                  <th>R 等级</th>
+                  <th>重洗</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {rows.map((row) => (
+                  <tr key={row.id} style={row.suspicious ? { opacity: 0.55 } : undefined}>
+                    <td>
+                      {row.price === null ? '—' : `${row.price}p`}
+                      {row.suspicious && (
+                        <span
+                          className="badge-suspicious"
+                          title="低 R 等级却出现满级数值，疑似挂单标注错误"
+                        >
+                          异常
+                        </span>
+                      )}
+                    </td>
+                    <td>{row.isDirectSell ? '一口价' : '竞拍'}</td>
+                    <td>
+                      {row.seller}
+                      <span className="hint" style={{ marginLeft: 6 }}>声望 {row.reputation}</span>
+                    </td>
+                    <td>{STATUS_LABEL[row.status]}</td>
+                    <td>
+                      {[...row.attributes]
+                        .sort((a, b) => Number(b.positive) - Number(a.positive))
+                        .map((attribute, index) => (
+                          <div key={`${row.id}-${index}`} className="attr-line">
+                            <span style={{ color: attribute.positive ? '#8fe3a4' : '#ff8f8f' }}>
+                              {formatValue(attribute.value, attribute.unit)}
+                            </span>{' '}
+                            {attribute.nameZh}
+                          </div>
+                        ))}
+                    </td>
+                    <td>{row.modRank === null ? '—' : `R${row.modRank}`}</td>
+                    <td>{row.reRolls ?? '—'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
     </>

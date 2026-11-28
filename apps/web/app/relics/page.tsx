@@ -34,10 +34,21 @@ interface RelicDetail {
   radiant: RelicValuation
 }
 
-const RARITY_LABEL: Record<string, string> = { common: '普通', uncommon: '稀有', rare: '传说' }
+const RARITY_LABEL: Record<string, string> = { common: '普通', uncommon: '罕见', rare: '稀有' }
+
+const ERA_ORDER = ['古纪', '前纪', '中纪', '后纪', '安魂', '先锋']
+
+const collator = new Intl.Collator('zh-Hans', { numeric: true, sensitivity: 'base' })
+
+function sortKey(relic: RelicListItem): [number, string] {
+  const eraIndex = ERA_ORDER.indexOf(relic.eraZh)
+  const rest = relic.zh.replace(new RegExp(`^${relic.eraZh}\\s*`), '')
+  return [eraIndex === -1 ? ERA_ORDER.length : eraIndex, rest]
+}
 
 export default function RelicsPage() {
   const [relics, setRelics] = useState<RelicListItem[]>([])
+  const [loaded, setLoaded] = useState(false)
   const [era, setEra] = useState<string>('全部')
   const [query, setQuery] = useState('')
   const [selected, setSelected] = useState<RelicListItem | null>(null)
@@ -49,22 +60,34 @@ export default function RelicsPage() {
   useEffect(() => {
     fetch('/api/relics')
       .then((response) => response.json())
-      .then((data: { relics: RelicListItem[] }) => setRelics(data.relics ?? []))
-      .catch(() => setError('遗物数据加载失败'))
+      .then((data: { relics: RelicListItem[] }) => {
+        setRelics(data.relics ?? [])
+        setLoaded(true)
+      })
+      .catch(() => {
+        setError('遗物数据加载失败')
+        setLoaded(true)
+      })
   }, [])
 
   const eras = useMemo(() => {
     const set = new Set(relics.map((relic) => relic.eraZh))
-    return ['全部', ...Array.from(set)]
+    return ['全部', ...ERA_ORDER.filter((item) => set.has(item))]
   }, [relics])
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
-    return relics.filter((relic) => {
-      if (era !== '全部' && relic.eraZh !== era) return false
-      if (!q) return true
-      return relic.zh.toLowerCase().includes(q) || relic.slug.includes(q)
-    })
+    return relics
+      .filter((relic) => {
+        if (era !== '全部' && relic.eraZh !== era) return false
+        if (!q) return true
+        return relic.zh.toLowerCase().includes(q) || relic.slug.includes(q)
+      })
+      .sort((a, b) => {
+        const [ea, ra] = sortKey(a)
+        const [eb, rb] = sortKey(b)
+        return ea !== eb ? ea - eb : collator.compare(ra, rb)
+      })
   }, [relics, era, query])
 
   async function choose(relic: RelicListItem) {
@@ -116,17 +139,17 @@ export default function RelicsPage() {
             />
           </div>
           <div className="relic-list">
-            {filtered.slice(0, 300).map((relic) => (
+            {!loaded && <div className="loading">正在加载遗物数据…</div>}
+            {loaded && filtered.slice(0, 300).map((relic) => (
               <div
                 key={relic.slug}
                 className={`relic-row${selected?.slug === relic.slug ? ' active' : ''}`}
                 onClick={() => void choose(relic)}
               >
                 <span>{relic.zh}</span>
-                <span className="era">{relic.eraZh}</span>
               </div>
             ))}
-            {filtered.length === 0 && <div className="loading">没有匹配的遗物。</div>}
+            {loaded && filtered.length === 0 && <div className="loading">没有匹配的遗物。</div>}
           </div>
           <p className="small" style={{ marginTop: 8 }}>
             共 {filtered.length} 个，列表最多显示 300 个；用搜索缩小范围。
@@ -136,7 +159,7 @@ export default function RelicsPage() {
         <div>
           {loading && <div className="loading">正在计算期望值（要读 6 组奖励的实时价格，约 2–3 秒）…</div>}
           {error && <div className="notice">读取失败：{error}</div>}
-          {!selected && !loading && <div className="notice">左侧选一个遗物开始。</div>}
+          {!selected && !loading && <div className="notice">选择一个遗物开始。</div>}
 
           {detail && valuation && (
             <div className="panel">
@@ -168,36 +191,40 @@ export default function RelicsPage() {
                 </p>
               )}
 
-              <table className="orders">
-                <thead>
-                  <tr>
-                    <th>奖励</th>
-                    <th>稀有度</th>
-                    <th>概率</th>
-                    <th>单价</th>
-                    <th>期望</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {valuation.rewards.map((reward) => (
-                    <tr key={`${reward.zh}-${reward.rarity}`}>
-                      <td>
-                        {reward.zh}
-                        <div className="small">{reward.en}</div>
-                      </td>
-                      <td>
-                        <span className={`rarity ${reward.rarity}`}>{RARITY_LABEL[reward.rarity]}</span>
-                      </td>
-                      <td>{(reward.probability * 100).toFixed(2)}%</td>
-                      <td>{reward.platinum === null ? '—' : `${reward.platinum} p`}</td>
-                      <td>{reward.expected.toFixed(1)} p</td>
+              <div className="table-scroll">
+                <table className="orders">
+                  <thead>
+                    <tr>
+                      <th>奖励</th>
+                      <th>稀有度</th>
+                      <th>概率</th>
+                      <th>单价</th>
+                      <th>在线</th>
+                      <th>期望</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {valuation.rewards.map((reward) => (
+                      <tr key={`${reward.zh}-${reward.rarity}`}>
+                        <td>
+                          {reward.zh}
+                          <div className="small">{reward.en}</div>
+                        </td>
+                        <td>
+                          <span className={`rarity ${reward.rarity}`}>{RARITY_LABEL[reward.rarity]}</span>
+                        </td>
+                        <td>{(reward.probability * 100).toFixed(2)}%</td>
+                        <td>{reward.platinum === null ? '—' : `${reward.platinum} p`}</td>
+                        <td>{reward.onlineSellers}</td>
+                        <td>{reward.expected.toFixed(1)} p</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
 
               <p className="small" style={{ marginTop: 12 }}>
-                期望 = Σ 概率 × 在售中位价；实际成交价会波动，建议结合在线卖家数判断。
+                期望 = Σ 概率 × 在售中位价；实际成交价会波动，「在线」列是当前 48 小时内活跃的卖家数，越低越难按中位价成交。
               </p>
             </div>
           )}

@@ -3,12 +3,12 @@
 import { useMemo, useState } from 'react'
 import { RIVEN_DATA, describeRivenName } from '@voidlens/core'
 
-const CLASS_ORDER = ['rifle', 'shotgun', 'pistol', 'melee', 'kitgun', 'zaw', 'archgun'] as const
+const CLASS_ORDER = ['rifle', 'shotgun', 'pistol', 'melee', 'kitgun', 'zaw', 'archgun', 'railjack'] as const
 
 const EXAMPLES = ['sati-critaata', 'crita-vexitis', 'critatis']
 
 export default function RivenPage() {
-  const [name, setName] = useState('crita-vexitis')
+  const [name, setName] = useState('')
   const [weaponClass, setWeaponClass] = useState<string>('rifle')
 
   const parsed = useMemo(

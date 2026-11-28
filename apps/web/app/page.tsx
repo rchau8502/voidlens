@@ -31,6 +31,25 @@ interface PriceResponse {
 
 const STATUS_LABEL: Record<string, string> = { online: '在线', ingame: '游戏中', offline: '离线' }
 
+const TAG_LABEL: Record<string, string> = {
+  set: '套装',
+  blueprint: '蓝图',
+  mod: 'MOD',
+  arcane: '赋能',
+  relic: '遗物',
+  warframe: '战甲',
+  primary: '主武器',
+  secondary: '副武器',
+  melee: '近战武器',
+  archgun: 'Archwing 武器',
+  archwing: 'Archwing',
+  companion: '同伴',
+  resource: '资源',
+  riven: '紫卡',
+  prime: 'Prime',
+  syndicate: '集团',
+}
+
 const EXAMPLES = ['Mesa Prime 一套', '皇家拐刃 Prime 刀刃', 'Forma 蓝图', '高阶 持久力']
 
 export default function PricePage() {
@@ -41,6 +60,7 @@ export default function PricePage() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [copied, setCopied] = useState(false)
+  const [onlineOnly, setOnlineOnly] = useState(false)
 
   useEffect(() => {
     const q = query.trim()
@@ -88,6 +108,12 @@ export default function PricePage() {
     setTimeout(() => setCopied(false), 1800)
   }
 
+  const sellers = price
+    ? price.topSellers
+        .map((seller, index) => ({ ...seller, index }))
+        .filter((seller) => !onlineOnly || seller.status !== 'offline')
+    : []
+
   return (
     <div>
       <h1>中文查价</h1>
@@ -97,6 +123,12 @@ export default function PricePage() {
         <input
           value={query}
           onChange={(event) => setQuery(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter' && results.length > 0) {
+              event.preventDefault()
+              void choose(results[0])
+            }
+          }}
           placeholder="例如：Mesa Prime 一套 / Mesa Prime Set / 皇家拐刃 Prime 刀刃"
           autoFocus
         />
@@ -128,7 +160,7 @@ export default function PricePage() {
                 <strong>{item.zh}</strong>
                 <span className="en">{item.en}</span>
               </div>
-              <span className="tag">{item.tags[0] ?? item.slug}</span>
+              <span className="tag">{TAG_LABEL[item.tags[0] ?? ''] ?? item.tags[0] ?? item.slug}</span>
             </div>
           ))}
         </div>
@@ -161,40 +193,50 @@ export default function PricePage() {
             </div>
           </div>
 
-          <table className="orders">
-            <thead>
-              <tr>
-                <th>卖家</th>
-                <th>单价</th>
-                <th>数量</th>
-                <th>状态</th>
-              </tr>
-            </thead>
-            <tbody>
-              {price.topSellers.length === 0 && (
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', marginTop: 16 }}>
+            <h3 style={{ margin: 0, fontSize: 15, fontWeight: 600 }}>在售报价（最便宜的 5 单）</h3>
+            <label className="hint" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, cursor: 'pointer' }}>
+              <input type="checkbox" checked={onlineOnly} onChange={(event) => setOnlineOnly(event.target.checked)} />
+              仅看在线
+            </label>
+          </div>
+
+          <div className="table-scroll">
+            <table className="orders">
+              <thead>
                 <tr>
-                  <td colSpan={4} className="muted">
-                    当前没有 48 小时内活跃的在售订单。
-                  </td>
+                  <th>卖家</th>
+                  <th>单价</th>
+                  <th>数量</th>
+                  <th>状态</th>
                 </tr>
-              )}
-              {price.topSellers.map((seller, index) => (
-                <tr key={`${seller.name}-${index}`}>
-                  <td>
-                    {seller.name} {seller.crossplay ? '· 跨平台' : ''}
-                  </td>
-                  <td>{seller.platinum} p</td>
-                  <td>{seller.quantity}</td>
-                  <td>
-                    <span className="status">
-                      <i className={`dot ${seller.status}`} />
-                      {STATUS_LABEL[seller.status] ?? seller.status}
-                    </span>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {sellers.length === 0 && (
+                  <tr>
+                    <td colSpan={4} className="muted">
+                      {onlineOnly ? '当前没有在线的在售订单，取消勾选可看离线单。' : '当前没有 48 小时内活跃的在售订单。'}
+                    </td>
+                  </tr>
+                )}
+                {sellers.map((seller) => (
+                  <tr key={`${seller.name}-${seller.index}`}>
+                    <td>
+                      {seller.name} {seller.crossplay ? '· 跨平台' : ''}
+                    </td>
+                    <td>{seller.platinum} p</td>
+                    <td>{seller.quantity}</td>
+                    <td>
+                      <span className="status">
+                        <i className={`dot ${seller.status}`} />
+                        {STATUS_LABEL[seller.status] ?? seller.status}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
 
           <div className="actions">
             <button className="primary" onClick={() => void copyScript()} disabled={!price.stats.sell}>
@@ -219,7 +261,8 @@ Hi! I'd like to buy ${price.item.en} for ${price.stats.sell.min}p. Is it still a
           </div>
 
           <p className="small" style={{ marginTop: 12 }}>
-            数据更新：{new Date(price.stats.updatedAt).toLocaleTimeString('zh-CN')} · 仅统计 48 小时内活跃订单 · 只读，不代下单
+            在售 {price.stats.sell?.count ?? 0} 单，此处只列最便宜的 5 单 · 数据更新：
+            {new Date(price.stats.updatedAt).toLocaleTimeString('zh-CN')} · 仅统计 48 小时内活跃订单 · 只读，不代下单
           </p>
         </div>
       )}
