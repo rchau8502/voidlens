@@ -15,3 +15,7 @@ apps/overlay/dist/
 *.spec
 __pycache__/
 .pytest_cache/
+
+# macOS overlay
+apps/overlay/macos/build/
+apps/overlay/macos/dist/

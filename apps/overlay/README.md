@@ -27,6 +27,27 @@ VoidLensOverlay.exe --no-prices  :: 只识别，不请求价格
 - 拖动标题栏移动小窗，`✕` 退出
 - 结果里的「识别存疑」表示 OCR 只拿到名字的一部分或匹配分数不是 high，请以游戏画面为准
 
+## macOS 版本（实验）
+
+同一套匹配与定价口径的 Swift 实现，用来在没有 Windows 的机器上验证流程（Warframe 没有 macOS 客户端，真机使用请用 Windows 版）。
+
+```bash
+cd apps/overlay/macos
+./build.sh                 # 生成 dist/VoidLensOverlay.app
+open dist/VoidLensOverlay.app
+```
+
+- `Ctrl+Alt+R` 识别鼠标所在那块屏幕中央的奖励区，`Esc` 隐藏；小窗置顶、可拖动。
+- 首次识别前需要在 系统设置 → 隐私与安全性 → 屏幕与系统音频录制 里允许 VoidLensOverlay（macOS 14+）。
+- 无窗口自测：
+
+```bash
+./build/VoidLensOverlay --image /tmp/test.png --items ../data/items.json --json --no-prices
+```
+
+- OCR 用系统 Vision（中文识别随系统语言包提供）；首次识别要加载模型，约 20–30 秒，之后单屏约 1 秒。
+- 其余限制与 Windows 版相同。
+
 ## 已知限制
 
 - 只做识别与查价，不自动选择奖励、不自动交易。

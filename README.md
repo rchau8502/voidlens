@@ -66,3 +66,4 @@ npm run build
 - 只读屏幕与日志，不注入游戏、不自动点击
 - Windows 构建由 GitHub Actions `overlay-windows.yml` 产出 `VoidLensOverlay.exe`
 - 使用说明与限制见 [apps/overlay/README.md](apps/overlay/README.md)
+- macOS 版（Swift + Vision + ScreenCaptureKit，用于无 Windows 机器上验证流程）在 `apps/overlay/macos`，`./build.sh` 生成 `.app`
