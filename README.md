@@ -55,5 +55,5 @@ npm run build
 ## Roadmap
 
 - v1（当前）：网页版中文查价 + 遗物规划
-- v2：Windows 悬浮窗，中文客户端直接 OCR 识别开核桃奖励屏并实时给价
+- v2：Windows 悬浮窗，中文客户端直接 OCR 识别开核桃奖励屏并实时给价（方案见 [docs/v2-ocr-overlay.md](docs/v2-ocr-overlay.md)；OCR 文本→物品匹配层已在 `packages/core/src/ocr/match.ts` 实现）
 - v3：WM 账号只读绑定 + 用户确认后逐条上架/改价；国服 trade.wf.qq.com 只读参考

@@ -5,6 +5,8 @@ export { WfmClient, summarizeOrders, isActiveOrder } from './wfm/client'
 export type { WfmClientOptions } from './wfm/client'
 export { ItemIndex, normalizeName } from './data/index'
 export type { ItemIndexData } from './data/index'
+export { matchOcr, normalizeOcrText, similarity } from './ocr/match'
+export type { OcrConfidence, OcrMatch } from './ocr/match'
 export {
   RELIC_PROBABILITIES,
   REFINEMENT_LABELS,
