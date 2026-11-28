@@ -2,10 +2,15 @@ name: Overlay (Windows)
 
 on:
   push:
+    branches: [main]
+    tags: ['overlay-v*']
     paths:
       - 'apps/overlay/**'
       - '.github/workflows/overlay-windows.yml'
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
