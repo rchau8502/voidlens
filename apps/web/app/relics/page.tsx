@@ -115,6 +115,7 @@ export default function RelicsPage() {
 
   return (
     <div>
+      <div className="eyebrow">RELIC PLANNER · 遗物规划</div>
       <h1>遗物规划</h1>
       <p className="sub">
         选一个遗物，看每组奖励的中文名、单件价格和开核桃期望值（完整 / 光辉）。价格取 warframe.market 在售中位价。
@@ -139,7 +140,13 @@ export default function RelicsPage() {
             />
           </div>
           <div className="relic-list">
-            {!loaded && <div className="loading">正在加载遗物数据…</div>}
+            {!loaded && (
+              <div aria-hidden="true">
+                {[0, 1, 2, 3, 4, 5].map((i) => (
+                  <div key={i} className="skeleton skeleton-row" />
+                ))}
+              </div>
+            )}
             {loaded && filtered.slice(0, 300).map((relic) => (
               <div
                 key={relic.slug}
@@ -159,7 +166,12 @@ export default function RelicsPage() {
         <div>
           {loading && <div className="loading">正在计算期望值（要读 6 组奖励的实时价格，约 2–3 秒）…</div>}
           {error && <div className="notice">读取失败：{error}</div>}
-          {!selected && !loading && <div className="notice">选择一个遗物开始。</div>}
+          {!selected && !loading && (
+            <div className="empty">
+              <strong>选择一个遗物开始</strong>
+              左侧按纪元筛选或搜索名字；选中后这里显示六个奖励的中文名、单件中位价和期望值。
+            </div>
+          )}
 
           {detail && valuation && (
             <div className="panel">

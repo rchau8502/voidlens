@@ -33,6 +33,7 @@ const SECTIONS = [
 export default function AboutPage() {
   return (
     <div>
+      <div className="eyebrow">ABOUT · 关于</div>
       <h1>关于 VoidLens</h1>
       <p className="sub">虚空透镜：给中文 Warframe 玩家的查价、遗物规划与紫卡工具。只读数据，不改游戏。</p>
 

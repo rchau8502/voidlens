@@ -174,10 +174,31 @@ export default function RivenPricePage() {
 
   return (
     <>
+      <div className="eyebrow">RIVEN PRICE · 紫卡估价</div>
       <h1>紫卡估价</h1>
       <p className="sub">
         选武器和词条，直接查 warframe.market 紫卡拍卖的在售价。统计只算一口价直售，竞拍单单独标记，数值异常的低 rank 挂单不计入分位。
       </p>
+
+      {!weapon && (
+        <div className="card-grid">
+          <div className="card-link" style={{ cursor: 'default' }}>
+            <span className="k">Data · 口径</span>
+            <h3>只算一口价</h3>
+            <p>分位与中位价只用直售一口价；竞拍起拍价单独计数，避免被虚低价格带偏。</p>
+          </div>
+          <div className="card-link" style={{ cursor: 'default' }}>
+            <span className="k">Guard · 校验</span>
+            <h3>异常挂单剔除</h3>
+            <p>低 R 等级却出现满级数值的挂单会标灰并排除，不污染价格区间。</p>
+          </div>
+          <div className="card-link" style={{ cursor: 'default' }}>
+            <span className="k">Rate · 限流</span>
+            <h3>只读缓存</h3>
+            <p>每个查询 90 秒缓存、不超过 2 请求/秒，遵守 warframe.market 的访问规则。</p>
+          </div>
+        </div>
+      )}
 
       <div className="panel" style={{ maxWidth: 760, marginLeft: 0 }}>
         <label className="hint" style={{ display: 'block', marginBottom: 6 }}>
@@ -268,12 +289,12 @@ export default function RivenPricePage() {
               <select
                 value={sort}
                 onChange={(event) => setSort(event.target.value === 'price_desc' ? 'price_desc' : 'price_asc')}
-                style={{ padding: '8px 10px', borderRadius: 8, background: '#16161f', color: '#e8e8f0', border: '1px solid #2a2a3a' }}
+                className="select"
               >
                 <option value="price_asc">价格从低到高</option>
                 <option value="price_desc">价格从高到低</option>
               </select>
-              <button className="chip active" onClick={search} disabled={loading} style={{ padding: '8px 18px' }}>
+              <button className="primary" onClick={search} disabled={loading} style={{ padding: '8px 18px' }}>
                 {loading ? '查询中…' : '查价'}
               </button>
             </div>

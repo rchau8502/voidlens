@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { useEffect, useState } from 'react'
 
 interface ItemSummary {
@@ -116,6 +117,7 @@ export default function PricePage() {
 
   return (
     <div>
+      <div className="eyebrow">PRICE CHECK · 查价</div>
       <h1>中文查价</h1>
       <p className="sub">输入中文或英文物品名，直接看 warframe.market 实时在售 / 求购，并生成中英交易话术。</p>
 
@@ -147,6 +149,29 @@ export default function PricePage() {
           </button>
         ))}
       </p>
+
+      {!query && !price && (
+      <div className="card-grid">
+        <Link href="/relics" className="card-link">
+          <span className="k">Relic Planner</span>
+          <h3>遗物规划</h3>
+          <p>看每组奖励的中文名、单件价格和完整 / 光辉期望值。</p>
+          <span className="go">→</span>
+        </Link>
+        <Link href="/riven" className="card-link">
+          <span className="k">Riven Decode</span>
+          <h3>紫卡词缀解析</h3>
+          <p>粘贴拉丁名，还原中文词条顺序，按武器类别消歧。</p>
+          <span className="go">→</span>
+        </Link>
+        <Link href="/riven/price" className="card-link">
+          <span className="k">Riven Price</span>
+          <h3>紫卡估价</h3>
+          <p>选武器和词条，查 warframe.market 紫卡拍卖的一口价。</p>
+          <span className="go">→</span>
+        </Link>
+      </div>
+      )}
 
       {results.length > 0 && (
         <div className="results">

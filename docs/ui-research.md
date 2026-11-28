@@ -192,3 +192,17 @@
 - AlecaFrame 文档（功能与 overlay 说明）https://docs.alecaframe.com/overlays/overview.html
 - Warframe.market 主题贡献指南（对比度与状态可读性）https://docs.warframe.market/docs/contributing/wfm-themes/
 - NGA 长评（中文用户对 AF 的实际评价）https://ngabbs.com/read.php?tid=47351013
+
+## 11. 落地记录（方向 A）
+
+- token 全量替换：`apps/web/app/globals.css`（青=交互、金=价值、ink-3 对比度从 3.69:1 提到 5.27:1）。
+- 外壳：`apps/web/app/layout.tsx` + `apps/web/app/ui/nav-links.tsx`——桌面 76px 图标轨（激活项青线+青光）、移动端底部 5 tab、顶栏「VOIDLENS 虚空透镜」与只读状态。
+- 首页：eyebrow、搜索框、空态三张入口卡（遗物/紫卡解析/紫卡估价）、结果面板 metrics 与中英话术。
+- 遗物：纪元 chips、加载骨架屏、右侧空态卡、稀有度四色、EV 金色大数字、表格等宽数字。
+- 紫卡估价：三口径信息卡（只算一口价/异常剔除/限流缓存）、select 与 primary 按钮改用 token、异常 badge、表格属性正绿负红。
+- 紫卡解析：空态卡 + 词条明细沿用面板。
+- 关于：三块 panel 统一金线顶边。
+- 截图：`docs/screenshots/ui-home-desktop.png`、`ui-relic-detail.png`、`ui-price-table.png`、`ui-home-mobile.png`。
+- 验证：390 宽五个页面 `scrollWidth === innerWidth`；正文对比度抽查 ≥4.5:1；`next build` 通过。
+
+待办：悬浮窗按同 token 对齐（面板 94% 不透明 + 金线 + 金色价格）；紫卡估价正面词条 50 个全展开，下一版收进「常用/更多」。

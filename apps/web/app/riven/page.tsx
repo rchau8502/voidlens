@@ -18,6 +18,7 @@ export default function RivenPage() {
 
   return (
     <>
+      <div className="eyebrow">RIVEN DECODE · 紫卡解析</div>
       <h1>紫卡词缀解析</h1>
       <p className="sub">
         粘贴紫卡拉丁名，还原中文词条顺序。词缀的含义随武器类别变化（近战的 crita 是「重击时 x2」），所以先选类别。
@@ -51,7 +52,12 @@ export default function RivenPage() {
         ))}
       </p>
 
-      {!parsed.input && <div className="notice">输入一个紫卡名。</div>}
+      {!parsed.input && (
+        <div className="empty">
+          <strong>输入一个紫卡名</strong>
+          例如 sati-critaata 或 crita-vexitis；先选武器类别，近战和枪械的同名词缀含义不同。
+        </div>
+      )}
 
       {parsed.input && (
         <div className="panel">
