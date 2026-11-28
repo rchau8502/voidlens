@@ -1,0 +1,211 @@
+"""VoidLens Windows 悬浮窗：奖励界面 OCR → 中文物品 → 只读价格。
+
+用法（Windows 10/11，游戏建议「窗口化」或「无边框全屏」）：
+    VoidLensOverlay.exe            手动模式：奖励界面按 Ctrl+Alt+R
+    VoidLensOverlay.exe --auto     读 EE.log，奖励选择界面出现时自动识别
+    VoidLensOverlay.exe --debug    额外打印 OCR 原始行，便于排查识别问题
+"""
+
+from __future__ import annotations
+
+import argparse
+import queue
+import sys
+import threading
+import time
+
+from . import capture
+from . import ocr as ocr_module
+from .hotkey import HotkeyListener
+from .index import ItemIndex
+from .logwatch import LogWatcher, default_log_path
+from .match import pick_rewards
+from .pricing import WfmPricing
+from .ui import Overlay
+
+
+def enable_dpi_awareness() -> None:
+    if sys.platform != "win32":
+        return
+    try:
+        import ctypes
+
+        ctypes.windll.shcore.SetProcessDpiAwareness(2)
+    except Exception:  # noqa: BLE001 - 老系统没有 shcore
+        pass
+
+
+class App:
+    def __init__(self, args: argparse.Namespace):
+        self.args = args
+        self.index = ItemIndex.load(args.items)
+        self.pricing = WfmPricing()
+        self.requests: "queue.Queue[str]" = queue.Queue()
+        self.results: "queue.Queue[tuple]" = queue.Queue()
+        self._busy = threading.Lock()
+        self._closing = False
+
+        self.overlay = Overlay(
+            on_refresh=self.request_capture,
+            on_quit=self.shutdown,
+            hotkey_label=args.hotkey.replace("+", " + ").upper(),
+            debug=args.debug,
+        )
+        self.overlay.set_status("待命：奖励界面按 " + args.hotkey.upper())
+
+        self.worker = threading.Thread(target=self._work_loop, name="ocr-worker", daemon=True)
+        self.worker.start()
+
+        self.hotkey = HotkeyListener(args.hotkey, self.request_capture)
+        self.hotkey.start()
+
+        self.watcher: LogWatcher | None = None
+        if args.auto:
+            path = args.log_path or default_log_path()
+            self.watcher = LogWatcher(path, on_choice=self.request_capture)
+            self.watcher.start()
+            self.overlay.set_status(f"自动模式：监视 {path}")
+
+    # ---- 触发 -----------------------------------------------------
+    def request_capture(self) -> None:
+        if not self._busy.locked():
+            self.requests.put_nowait("capture")
+
+    # ---- 后台识别 -------------------------------------------------
+    def _work_loop(self) -> None:
+        while True:
+            task = self.requests.get()
+            if task is None:
+                return
+            with self._busy:
+                try:
+                    self._run_once()
+                except Exception as exc:  # noqa: BLE001 - 界面要看到错误
+                    self.results.put(("error", f"识别失败：{exc}"))
+
+    def _run_once(self) -> None:
+        started = time.monotonic()
+        image = capture.grab()
+        band = capture.crop_reward_band(image)
+        band = capture.upscale_for_ocr(band)
+        try:
+            ocr_result = ocr_module.recognize(band)
+        except ocr_module.OcrUnavailable as exc:
+            if str(exc) == "no-language":
+                raise
+            self.results.put(("error", ocr_module.ocr_language_hint()))
+            return
+
+        lines = [line.text.strip() for line in ocr_result.lines if len(line.text.strip()) >= 2]
+        if self.args.debug:
+            print("[ocr] " + " | ".join(lines), flush=True)
+
+        matches = pick_rewards(lines, self.index.items, max_rewards=4)
+        if not matches:
+            self.results.put(("empty", lines))
+            return
+
+        rows = []
+        total = 0
+        for match in matches:
+            name = match.item.display
+            note = ""
+            price_text = "—"
+            if not self.args.no_prices:
+                price = self.pricing.prices(match.item.slug)
+                if price.min_price is not None:
+                    price_text = f"{price.min_price}p"
+                    total += price.min_price
+                    parts = []
+                    if price.median is not None:
+                        parts.append(f"中位 {price.median}p")
+                    parts.append(f"在线 {price.online}")
+                    note = " · ".join(parts)
+                else:
+                    price_text = "无在售"
+            if match.confidence != "high":
+                note = (note + " · 识别存疑").strip(" ·")
+            rows.append({"name": name, "price": price_text, "note": note})
+
+        elapsed = time.monotonic() - started
+        summary = f"识别 {len(rows)} 项 · {elapsed:.1f}s"
+        if total and not self.args.no_prices:
+            summary += f" · 最低价合计 {total}p"
+        self.results.put(("rows", rows, summary, lines))
+
+    # ---- 主线程取结果 ---------------------------------------------
+    def poll_results(self) -> None:
+        try:
+            while True:
+                result = self.results.get_nowait()
+                self._apply(result)
+        except queue.Empty:
+            pass
+        if not self._closing:
+            self.overlay.root.after(120, self.poll_results)
+
+    def _apply(self, result: tuple) -> None:
+        kind = result[0]
+        if kind == "rows":
+            rows, summary, lines = result[1], result[2], result[3]
+            self.overlay.show()
+            self.overlay.show_rows(rows)
+            self.overlay.set_status(summary, "ok")
+            if self.args.debug and lines:
+                self.overlay.set_message(" | ".join(lines[:6]))
+        elif kind == "empty":
+            self.overlay.show()
+            self.overlay.clear()
+            self.overlay.show_lines("未识别到奖励物品。可确认：奖励界面是否已出现、是否中文客户端、游戏是否窗口化。")
+            self.overlay.set_status("未匹配到物品", "warn")
+            if self.args.debug:
+                self.overlay.set_message(" | ".join(result[1][:8]))
+        elif kind == "error":
+            self.overlay.show()
+            self.overlay.set_status("出错了", "warn")
+            self.overlay.set_message(result[1])
+
+    # ---- 生命周期 -------------------------------------------------
+    def run(self) -> None:
+        self.overlay.root.after(150, self.poll_results)
+        self.overlay.run()
+
+    def shutdown(self) -> None:
+        self._closing = True
+        try:
+            self.hotkey.stop()
+        except Exception:  # noqa: BLE001
+            pass
+        if self.watcher:
+            self.watcher.stop()
+        self.requests.put(None)
+
+
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(prog="VoidLensOverlay", description="VoidLens Windows 奖励识别悬浮窗")
+    parser.add_argument("--auto", action="store_true", help="读 EE.log，奖励界面出现时自动识别")
+    parser.add_argument("--debug", action="store_true", help="打印 OCR 原始行")
+    parser.add_argument("--no-prices", action="store_true", help="只识别，不请求价格")
+    parser.add_argument("--hotkey", default="ctrl+alt+r", help="热键，形如 ctrl+alt+r")
+    parser.add_argument("--items", default=None, help="自定义 items.json 路径")
+    parser.add_argument("--log-path", default=None, help="自定义 EE.log 路径")
+    return parser.parse_args(argv)
+
+
+def main(argv: list[str] | None = None) -> int:
+    enable_dpi_awareness()
+    args = parse_args(argv)
+    try:
+        app = App(args)
+    except ocr_module.OcrUnavailable:
+        print(ocr_module.ocr_language_hint(), file=sys.stderr)
+        return 2
+    try:
+        app.run()
+    finally:
+        app.shutdown()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -8,3 +8,10 @@ coverage/
 .env.*
 .DS_Store
 tools/node_modules/
+
+# Windows overlay
+apps/overlay/build/
+apps/overlay/dist/
+*.spec
+__pycache__/
+.pytest_cache/

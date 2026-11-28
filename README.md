@@ -57,3 +57,12 @@ npm run build
 - v1（当前）：网页版中文查价 + 遗物规划
 - v2：Windows 悬浮窗，中文客户端直接 OCR 识别开核桃奖励屏并实时给价（方案见 [docs/v2-ocr-overlay.md](docs/v2-ocr-overlay.md)；OCR 文本→物品匹配层已在 `packages/core/src/ocr/match.ts` 实现）
 - v3：WM 账号只读绑定 + 用户确认后逐条上架/改价；国服 trade.wf.qq.com 只读参考
+
+## Windows 悬浮窗（实验版）
+
+`apps/overlay` 是一个独立的 Python 桌面程序：奖励界面按 `Ctrl+Alt+R`（或用 `--auto` 读 EE.log 自动触发），
+截取屏幕中央奖励区 → Windows 自带中文 OCR → 匹配物品 → 置顶小窗显示 warframe.market 最低价/中位价。
+
+- 只读屏幕与日志，不注入游戏、不自动点击
+- Windows 构建由 GitHub Actions `overlay-windows.yml` 产出 `VoidLensOverlay.exe`
+- 使用说明与限制见 [apps/overlay/README.md](apps/overlay/README.md)
