@@ -18,6 +18,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <nav>
             <Link href="/">查价</Link>
             <Link href="/relics">遗物规划</Link>
+            <Link href="/riven">紫卡解析</Link>
           </nav>
         </header>
         <main>{children}</main>

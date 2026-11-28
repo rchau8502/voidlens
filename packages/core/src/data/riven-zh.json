@@ -1,0 +1,1498 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-11-28",
+  "source": {
+    "npm": "warframe-public-export-plus",
+    "version": "0.6.13",
+    "license": "MIT",
+    "files": [
+      "ExportUpgrades.json",
+      "dict.zh.json"
+    ],
+    "url": "https://github.com/calamity-inc/warframe-public-export-plus"
+  },
+  "weaponClasses": {
+    "rifle": "步枪",
+    "shotgun": "霰弹枪",
+    "pistol": "手枪",
+    "kitgun": "组合枪",
+    "melee": "近战",
+    "zaw": "Zaw",
+    "archgun": "曲翼枪械",
+    "railjack": "航道星舰"
+  },
+  "stats": [
+    {
+      "key": "cold_damage",
+      "label": "冰冻伤害",
+      "template": "|val|% 冰冻伤害",
+      "unit": "percent",
+      "classes": [
+        "archgun",
+        "zaw",
+        "kitgun",
+        "pistol",
+        "rifle",
+        "shotgun",
+        "melee"
+      ],
+      "locTags": [
+        "/Lotus/Language/Upgrades/WeaponFreezeDamage"
+      ],
+      "namePart": {
+        "prefixes": [
+          "geli"
+        ],
+        "suffixes": [
+          "do"
+        ]
+      }
+    },
+    {
+      "key": "combo_chance_on_hit",
+      "label": "连击数获得几率",
+      "template": "|val|% 的几率来获得连击数",
+      "unit": "percent",
+      "classes": [
+        "zaw",
+        "melee"
+      ],
+      "locTags": [
+        "/Lotus/Language/Upgrades/ComboPointsMissOnHitMod"
+      ],
+      "namePart": null
+    },
+    {
+      "key": "combo_duration",
+      "label": "连击持续时间",
+      "template": "|val| 秒连击持续时间",
+      "unit": "seconds",
+      "classes": [
+        "zaw",
+        "melee"
+      ],
+      "locTags": [
+        "/Lotus/Language/Upgrades/ComboDurationSimpleModDesc"
+      ],
+      "namePart": {
+        "prefixes": [
+          "tempi"
+        ],
+        "suffixes": [
+          "nem"
+        ]
+      }
+    },
+    {
+      "key": "corpus_damage",
+      "label": "对 Corpus 伤害",
+      "template": "|val| 对 Corpus 的伤害",
+      "unit": "flat",
+      "classes": [
+        "archgun",
+        "zaw",
+        "kitgun",
+        "pistol",
+        "rifle",
+        "shotgun",
+        "melee"
+      ],
+      "locTags": [
+        "/Lotus/Language/Upgrades/WeaponFactionDamageCorpusDesc"
+      ],
+      "namePart": {
+        "prefixes": [
+          "manti"
+        ],
+        "suffixes": [
+          "tron"
+        ]
+      }
+    },
+    {
+      "key": "crit_chance",
+      "label": "暴击几率",
+      "template": "|val|% 暴击几率",
+      "unit": "percent",
+      "classes": [
+        "archgun",
+        "kitgun",
+        "pistol",
+        "rifle",
+        "shotgun"
+      ],
+      "locTags": [
+        "/Lotus/Language/Upgrades/WeaponCritChance"
+      ],
+      "namePart": {
+        "prefixes": [
+          "crita"
+        ],
+        "suffixes": [
+          "cron"
+        ]
+      }
+    },
+    {
+      "key": "crit_damage",
+      "label": "暴击伤害",
+      "template": "|val|% 暴击伤害",
+      "unit": "percent",
+      "classes": [
+        "archgun",
+        "zaw",
+        "kitgun",
+        "pistol",
+        "rifle",
+        "shotgun",
+        "melee"
+      ],
+      "locTags": [
+        "/Lotus/Language/Upgrades/WeaponCritDamage"
+      ],
+      "namePart": {
+        "prefixes": [
+          "acri"
+        ],
+        "suffixes": [
+          "tis"
+        ]
+      }
+    },
+    {
+      "key": "damage",
+      "label": "伤害",
+      "template": "|val|% 伤害",
+      "unit": "percent",
+      "classes": [
+        "archgun",
+        "kitgun",
+        "pistol",
+        "rifle",
+        "shotgun"
+      ],
+      "locTags": [
+        "/Lotus/Language/Upgrades/WeaponDamageModDesc"
+      ],
+      "namePart": {
+        "prefixes": [
+          "visi"
+        ],
+        "suffixes": [
+          "ata"
+        ]
+      }
+    },
+    {
+      "key": "electricity_damage",
+      "label": "电击伤害",
+      "template": "|val|% 电击伤害",
+      "unit": "percent",
+      "classes": [
+        "archgun",
+        "zaw",
+        "kitgun",
+        "pistol",
+        "rifle",
+        "shotgun",
+        "melee"
+      ],
+      "locTags": [
+        "/Lotus/Language/Upgrades/WeaponElectricityDamage"
+      ],
+      "namePart": {
+        "prefixes": [
+          "vexi"
+        ],
+        "suffixes": [
+          "tio"
+        ]
+      }
+    },
+    {
+      "key": "extra_combo_chance",
+      "label": "额外连击数几率",
+      "template": "|val|% 额外连击数几率",
+      "unit": "percent",
+      "classes": [
+        "zaw",
+        "melee"
+      ],
+      "locTags": [
+        "/Lotus/Language/Upgrades/MeleeComboGainExtraChance"
+      ],
+      "namePart": {
+        "prefixes": [
+          "laci"
+        ],
+        "suffixes": [
+          "nus"
+        ]
+      }
+    },
+    {
+      "key": "finisher_damage",
+      "label": "处决伤害",
+      "template": "|val|% 处决伤害",
+      "unit": "percent",
+      "classes": [
+        "zaw",
+        "melee"
+      ],
+      "locTags": [
+        "/Lotus/Language/Upgrades/WeaponMeleeFinisherDmgModDesc"
+      ],
+      "namePart": {
+        "prefixes": [
+          "exi"
+        ],
+        "suffixes": [
+          "cta"
+        ]
+      }
+    },
+    {
+      "key": "fire_rate",
+      "label": "射速",
+      "template": "|val|% 射速（弓类武器效果加倍）",
+      "unit": "percent",
+      "classes": [
+        "archgun",
+        "kitgun",
+        "pistol",
+        "rifle",
+        "shotgun"
+      ],
+      "locTags": [
+        "/Lotus/Language/Upgrades/WeaponFireRate",
+        "/Lotus/Language/Upgrades/FireRateModDesc"
+      ],
+      "namePart": {
+        "prefixes": [
+          "croni"
+        ],
+        "suffixes": [
+          "dra"
+        ]
+      }
+    },
+    {
+      "key": "grineer_damage",
+      "label": "对 Grineer 伤害",
+      "template": "|val| 对 Grineer 的伤害",
+      "unit": "flat",
+      "classes": [
+        "archgun",
+        "zaw",
+        "kitgun",
+        "pistol",
+        "rifle",
+        "shotgun",
+        "melee"
+      ],
+      "locTags": [
+        "/Lotus/Language/Upgrades/WeaponFactionDamageGrineerDesc"
+      ],
+      "namePart": {
+        "prefixes": [
+          "argi"
+        ],
+        "suffixes": [
+          "con"
+        ]
+      }
+    },
+    {
+      "key": "heat_damage",
+      "label": "火焰伤害",
+      "template": "|val|% 火焰伤害",
+      "unit": "percent",
+      "classes": [
+        "archgun",
+        "zaw",
+        "kitgun",
+        "pistol",
+        "rifle",
+        "shotgun",
+        "melee"
+      ],
+      "locTags": [
+        "/Lotus/Language/Upgrades/WeaponFireDamage"
+      ],
+      "namePart": {
+        "prefixes": [
+          "igni"
+        ],
+        "suffixes": [
+          "pha"
+        ]
+      }
+    },
+    {
+      "key": "heavy_attack_efficiency",
+      "label": "重击效率",
+      "template": "|val|% 重击效率",
+      "unit": "percent",
+      "classes": [
+        "zaw",
+        "melee"
+      ],
+      "locTags": [
+        "/Lotus/Language/Upgrades/WeaponMeleeComboUsageEfficiency"
+      ],
+      "namePart": {
+        "prefixes": [
+          "forti"
+        ],
+        "suffixes": [
+          "us"
+        ]
+      }
+    },
+    {
+      "key": "impact_damage",
+      "label": "冲击伤害",
+      "template": "|val|% 冲击伤害",
+      "unit": "percent",
+      "classes": [
+        "archgun",
+        "zaw",
+        "kitgun",
+        "pistol",
+        "rifle",
+        "shotgun",
+        "melee"
+      ],
+      "locTags": [
+        "/Lotus/Language/Upgrades/WeaponImpactDamage"
+      ],
+      "namePart": {
+        "prefixes": [
+          "magna"
+        ],
+        "suffixes": [
+          "ton"
+        ]
+      }
+    },
+    {
+      "key": "infested_damage",
+      "label": "对 Infested 伤害",
+      "template": "|val| 对 Infested 的伤害",
+      "unit": "flat",
+      "classes": [
+        "zaw",
+        "kitgun",
+        "pistol",
+        "rifle",
+        "shotgun",
+        "melee"
+      ],
+      "locTags": [
+        "/Lotus/Language/Upgrades/WeaponFactionDamageInfestedDesc"
+      ],
+      "namePart": {
+        "prefixes": [
+          "pura"
+        ],
+        "suffixes": [
+          "ada"
+        ]
+      }
+    },
+    {
+      "key": "initial_combo",
+      "label": "初始连击",
+      "template": "|val| 初始连击",
+      "unit": "flat",
+      "classes": [
+        "zaw",
+        "melee"
+      ],
+      "locTags": [
+        "/Lotus/Language/Upgrades/ComboInitialBonusModDesc"
+      ],
+      "namePart": {
+        "prefixes": [
+          "para"
+        ],
+        "suffixes": [
+          "um"
+        ]
+      }
+    },
+    {
+      "key": "magazine_capacity",
+      "label": "弹匣容量",
+      "template": "|val|% 弹匣容量",
+      "unit": "percent",
+      "classes": [
+        "archgun",
+        "kitgun",
+        "pistol",
+        "rifle",
+        "shotgun"
+      ],
+      "locTags": [
+        "/Lotus/Language/Upgrades/WeaponClipMaxModDesc"
+      ],
+      "namePart": {
+        "prefixes": [
+          "arma"
+        ],
+        "suffixes": [
+          "tin"
+        ]
+      }
+    },
+    {
+      "key": "max_ammo",
+      "label": "最大弹药",
+      "template": "|val|% 弹药最大值",
+      "unit": "percent",
+      "classes": [
+        "archgun",
+        "kitgun",
+        "pistol",
+        "rifle",
+        "shotgun"
+      ],
+      "locTags": [
+        "/Lotus/Language/Upgrades/WeaponMaxAmmoModDesc"
+      ],
+      "namePart": {
+        "prefixes": [
+          "ampi"
+        ],
+        "suffixes": [
+          "bin"
+        ]
+      }
+    },
+    {
+      "key": "melee_attack_speed",
+      "label": "攻击速度",
+      "template": "|val|% 攻击速度",
+      "unit": "percent",
+      "classes": [
+        "zaw",
+        "melee"
+      ],
+      "locTags": [
+        "/Lotus/Language/Upgrades/WeaponMeleeAttackSpeed"
+      ],
+      "namePart": {
+        "prefixes": [
+          "croni"
+        ],
+        "suffixes": [
+          "dra"
+        ]
+      }
+    },
+    {
+      "key": "melee_crit_chance",
+      "label": "暴击几率（重击时 x2）",
+      "template": "|val|% 暴击几率（重击时 x2）",
+      "unit": "percent",
+      "classes": [
+        "zaw",
+        "melee"
+      ],
+      "locTags": [
+        "/Lotus/Language/Upgrades/WeaponHeavyCritChance"
+      ],
+      "namePart": {
+        "prefixes": [
+          "crita"
+        ],
+        "suffixes": [
+          "cron"
+        ]
+      }
+    },
+    {
+      "key": "melee_damage",
+      "label": "近战伤害",
+      "template": "|val|% 近战伤害",
+      "unit": "percent",
+      "classes": [
+        "zaw",
+        "melee"
+      ],
+      "locTags": [
+        "/Lotus/Language/Upgrades/MeleeDamageBuffDesc"
+      ],
+      "namePart": {
+        "prefixes": [
+          "visi"
+        ],
+        "suffixes": [
+          "ata"
+        ]
+      }
+    },
+    {
+      "key": "melee_range",
+      "label": "攻击范围",
+      "template": "|val| 攻击范围",
+      "unit": "flat",
+      "classes": [
+        "zaw",
+        "melee"
+      ],
+      "locTags": [
+        "/Lotus/Language/Upgrades/WeaponRangeModDesc"
+      ],
+      "namePart": {
+        "prefixes": [
+          "locti"
+        ],
+        "suffixes": [
+          "tor"
+        ]
+      }
+    },
+    {
+      "key": "multishot",
+      "label": "多重射击",
+      "template": "|val|% 多重射击",
+      "unit": "percent",
+      "classes": [
+        "archgun",
+        "kitgun",
+        "pistol",
+        "rifle",
+        "shotgun"
+      ],
+      "locTags": [
+        "/Lotus/Language/Upgrades/WeaponMultishotModDesc"
+      ],
+      "namePart": {
+        "prefixes": [
+          "sati"
+        ],
+        "suffixes": [
+          "can"
+        ]
+      }
+    },
+    {
+      "key": "projectile_speed",
+      "label": "投射物速度",
+      "template": "|val|% 投射物速度",
+      "unit": "percent",
+      "classes": [
+        "kitgun",
+        "pistol",
+        "rifle",
+        "shotgun"
+      ],
+      "locTags": [
+        "/Lotus/Language/Upgrades/WeaponProjectileSpeedModDesc"
+      ],
+      "namePart": {
+        "prefixes": [
+          "conci"
+        ],
+        "suffixes": [
+          "nak"
+        ]
+      }
+    },
+    {
+      "key": "punch_through",
+      "label": "穿透",
+      "template": "|val| 穿透",
+      "unit": "flat",
+      "classes": [
+        "archgun",
+        "kitgun",
+        "pistol",
+        "rifle",
+        "shotgun"
+      ],
+      "locTags": [
+        "/Lotus/Language/Upgrades/WeaponPunctureDepthModDesc"
+      ],
+      "namePart": {
+        "prefixes": [
+          "lexi"
+        ],
+        "suffixes": [
+          "nok"
+        ]
+      }
+    },
+    {
+      "key": "puncture_damage",
+      "label": "穿刺伤害",
+      "template": "|val|% 穿刺伤害",
+      "unit": "percent",
+      "classes": [
+        "archgun",
+        "zaw",
+        "kitgun",
+        "pistol",
+        "rifle",
+        "shotgun",
+        "melee"
+      ],
+      "locTags": [
+        "/Lotus/Language/Upgrades/WeaponPunctureDamage"
+      ],
+      "namePart": {
+        "prefixes": [
+          "insi"
+        ],
+        "suffixes": [
+          "cak"
+        ]
+      }
+    },
+    {
+      "key": "railjack_cold_damage",
+      "label": "冰冻伤害",
+      "template": "|val|% 冰冻伤害",
+      "unit": "percent",
+      "classes": [
+        "railjack"
+      ],
+      "locTags": [
+        "/Lotus/Language/CrewShip/SalvageUpgradeFreezeDamagePctIncrease"
+      ],
+      "namePart": null
+    },
+    {
+      "key": "railjack_electricity_damage",
+      "label": "电击伤害",
+      "template": "|val|% 电击伤害",
+      "unit": "percent",
+      "classes": [
+        "railjack"
+      ],
+      "locTags": [
+        "/Lotus/Language/CrewShip/SalvageUpgradeElectricityDamagePctIncrease"
+      ],
+      "namePart": null
+    },
+    {
+      "key": "railjack_heat_damage",
+      "label": "火焰伤害",
+      "template": "|val|% 火焰伤害",
+      "unit": "percent",
+      "classes": [
+        "railjack"
+      ],
+      "locTags": [
+        "/Lotus/Language/CrewShip/SalvageUpgradeFireDamagePctIncrease"
+      ],
+      "namePart": null
+    },
+    {
+      "key": "railjack_puncture_damage",
+      "label": "穿刺伤害",
+      "template": "|val|% 穿刺伤害",
+      "unit": "percent",
+      "classes": [
+        "railjack"
+      ],
+      "locTags": [
+        "/Lotus/Language/CrewShip/SalvageUpgradePuncDamagePctIncrease"
+      ],
+      "namePart": null
+    },
+    {
+      "key": "railjack_slash_damage",
+      "label": "切割伤害",
+      "template": "|val|% 切割伤害",
+      "unit": "percent",
+      "classes": [
+        "railjack"
+      ],
+      "locTags": [
+        "/Lotus/Language/CrewShip/SalvageUpgradeSlashDamagePctIncrease"
+      ],
+      "namePart": null
+    },
+    {
+      "key": "recoil",
+      "label": "后坐力",
+      "template": "|val|% 武器后坐力",
+      "unit": "percent",
+      "classes": [
+        "archgun",
+        "kitgun",
+        "pistol",
+        "rifle",
+        "shotgun"
+      ],
+      "locTags": [
+        "/Lotus/Language/Upgrades/WeaponRecoilModDesc"
+      ],
+      "namePart": {
+        "prefixes": [
+          "zeti"
+        ],
+        "suffixes": [
+          "mag"
+        ]
+      }
+    },
+    {
+      "key": "reload_speed",
+      "label": "装填速度",
+      "template": "|val|% 装填速度",
+      "unit": "percent",
+      "classes": [
+        "archgun",
+        "kitgun",
+        "pistol",
+        "rifle",
+        "shotgun"
+      ],
+      "locTags": [
+        "/Lotus/Language/Upgrades/WeaponReloadSpeedModDesc"
+      ],
+      "namePart": {
+        "prefixes": [
+          "feva"
+        ],
+        "suffixes": [
+          "tak"
+        ]
+      }
+    },
+    {
+      "key": "slash_damage",
+      "label": "切割伤害",
+      "template": "|val|% 切割伤害",
+      "unit": "percent",
+      "classes": [
+        "archgun",
+        "zaw",
+        "kitgun",
+        "pistol",
+        "rifle",
+        "shotgun",
+        "melee"
+      ],
+      "locTags": [
+        "/Lotus/Language/Upgrades/WeaponSlashDamage"
+      ],
+      "namePart": {
+        "prefixes": [
+          "sci"
+        ],
+        "suffixes": [
+          "sus"
+        ]
+      }
+    },
+    {
+      "key": "slide_crit_chance",
+      "label": "滑行攻击暴击几率",
+      "template": "|val|% 滑行攻击暴击几率",
+      "unit": "percent",
+      "classes": [
+        "zaw",
+        "melee"
+      ],
+      "locTags": [
+        "/Lotus/Language/Upgrades/SlideAttackCritChanceModDesc"
+      ],
+      "namePart": {
+        "prefixes": [
+          "pleci"
+        ],
+        "suffixes": [
+          "nent"
+        ]
+      }
+    },
+    {
+      "key": "status_chance",
+      "label": "触发几率",
+      "template": "|val|% 触发几率",
+      "unit": "percent",
+      "classes": [
+        "archgun",
+        "zaw",
+        "kitgun",
+        "pistol",
+        "rifle",
+        "shotgun",
+        "melee"
+      ],
+      "locTags": [
+        "/Lotus/Language/Upgrades/StatusChance"
+      ],
+      "namePart": {
+        "prefixes": [
+          "hexa"
+        ],
+        "suffixes": [
+          "dex"
+        ]
+      }
+    },
+    {
+      "key": "status_duration",
+      "label": "触发时间",
+      "template": "|val|% 触发时间",
+      "unit": "percent",
+      "classes": [
+        "archgun",
+        "zaw",
+        "kitgun",
+        "pistol",
+        "rifle",
+        "shotgun",
+        "melee"
+      ],
+      "locTags": [
+        "/Lotus/Language/Upgrades/WeaponProcTimeModDesc"
+      ],
+      "namePart": {
+        "prefixes": [
+          "deci"
+        ],
+        "suffixes": [
+          "des"
+        ]
+      }
+    },
+    {
+      "key": "toxin_damage",
+      "label": "毒素伤害",
+      "template": "|val|% 毒素伤害",
+      "unit": "percent",
+      "classes": [
+        "archgun",
+        "zaw",
+        "kitgun",
+        "pistol",
+        "rifle",
+        "shotgun",
+        "melee"
+      ],
+      "locTags": [
+        "/Lotus/Language/Upgrades/WeaponPoisonDamage"
+      ],
+      "namePart": {
+        "prefixes": [
+          "toxi"
+        ],
+        "suffixes": [
+          "tox"
+        ]
+      }
+    },
+    {
+      "key": "zoom",
+      "label": "变焦",
+      "template": "|val|% 变焦",
+      "unit": "percent",
+      "classes": [
+        "archgun",
+        "kitgun",
+        "pistol",
+        "rifle"
+      ],
+      "locTags": [
+        "/Lotus/Language/Upgrades/WeaponZoomModDesc"
+      ],
+      "namePart": {
+        "prefixes": [
+          "hera"
+        ],
+        "suffixes": [
+          "lis"
+        ]
+      }
+    }
+  ],
+  "affixes": {
+    "prefix": [
+      {
+        "latin": "acri",
+        "tag": "/Lotus/Language/Omega/CritDamagePrefix",
+        "statKeys": [
+          "crit_damage"
+        ]
+      },
+      {
+        "latin": "ampi",
+        "tag": "/Lotus/Language/Omega/MaxAmmoPrefix",
+        "statKeys": [
+          "max_ammo"
+        ]
+      },
+      {
+        "latin": "argi",
+        "tag": "/Lotus/Language/Omega/GrineerDamagePrefix",
+        "statKeys": [
+          "grineer_damage"
+        ]
+      },
+      {
+        "latin": "arma",
+        "tag": "/Lotus/Language/Omega/ClipSizePrefix",
+        "statKeys": [
+          "magazine_capacity"
+        ]
+      },
+      {
+        "latin": "conci",
+        "tag": "/Lotus/Language/Omega/ProjectileSpeedPrefix",
+        "statKeys": [
+          "projectile_speed"
+        ]
+      },
+      {
+        "latin": "crita",
+        "tag": "/Lotus/Language/Omega/CritChancePrefix",
+        "statKeys": [
+          "crit_chance",
+          "melee_crit_chance"
+        ]
+      },
+      {
+        "latin": "croni",
+        "tag": "/Lotus/Language/Omega/FireRatePrefix",
+        "statKeys": [
+          "fire_rate",
+          "melee_attack_speed"
+        ]
+      },
+      {
+        "latin": "deci",
+        "tag": "/Lotus/Language/Omega/ProcTimePrefix",
+        "statKeys": [
+          "status_duration"
+        ]
+      },
+      {
+        "latin": "exi",
+        "tag": "/Lotus/Language/Omega/MeleeFinisherDamagePrefix",
+        "statKeys": [
+          "finisher_damage"
+        ]
+      },
+      {
+        "latin": "feva",
+        "tag": "/Lotus/Language/Omega/ReloadSpeedPrefix",
+        "statKeys": [
+          "reload_speed"
+        ]
+      },
+      {
+        "latin": "forti",
+        "tag": "/Lotus/Language/Omega/MeleeComboHeavyEfficiencyPrefix",
+        "statKeys": [
+          "heavy_attack_efficiency"
+        ]
+      },
+      {
+        "latin": "geli",
+        "tag": "/Lotus/Language/Omega/FrostPrefix",
+        "statKeys": [
+          "cold_damage"
+        ]
+      },
+      {
+        "latin": "hera",
+        "tag": "/Lotus/Language/Omega/ZoomPrefix",
+        "statKeys": [
+          "zoom"
+        ]
+      },
+      {
+        "latin": "hexa",
+        "tag": "/Lotus/Language/Omega/StatusChancePrefix",
+        "statKeys": [
+          "status_chance"
+        ]
+      },
+      {
+        "latin": "igni",
+        "tag": "/Lotus/Language/Omega/FirePrefix",
+        "statKeys": [
+          "heat_damage"
+        ]
+      },
+      {
+        "latin": "insi",
+        "tag": "/Lotus/Language/Omega/PuncturePrefix",
+        "statKeys": [
+          "puncture_damage"
+        ]
+      },
+      {
+        "latin": "laci",
+        "tag": "/Lotus/Language/Omega/MeleeComboGainBonusPrefix",
+        "statKeys": [
+          "extra_combo_chance"
+        ]
+      },
+      {
+        "latin": "lexi",
+        "tag": "/Lotus/Language/Omega/PunchThroughPrefix",
+        "statKeys": [
+          "punch_through"
+        ]
+      },
+      {
+        "latin": "locti",
+        "tag": "/Lotus/Language/Omega/AttackRangePrefix",
+        "statKeys": [
+          "melee_range"
+        ]
+      },
+      {
+        "latin": "magna",
+        "tag": "/Lotus/Language/Omega/ImpactPrefix",
+        "statKeys": [
+          "impact_damage"
+        ]
+      },
+      {
+        "latin": "manti",
+        "tag": "/Lotus/Language/Omega/CorpusDamagePrefix",
+        "statKeys": [
+          "corpus_damage"
+        ]
+      },
+      {
+        "latin": "para",
+        "tag": "/Lotus/Language/Omega/MeleeComboInitialBonusPrefix",
+        "statKeys": [
+          "initial_combo"
+        ]
+      },
+      {
+        "latin": "pleci",
+        "tag": "/Lotus/Language/Omega/SlideCritChancePrefix",
+        "statKeys": [
+          "slide_crit_chance"
+        ]
+      },
+      {
+        "latin": "pura",
+        "tag": "/Lotus/Language/Omega/InfestedDamagePrefix",
+        "statKeys": [
+          "infested_damage"
+        ]
+      },
+      {
+        "latin": "sati",
+        "tag": "/Lotus/Language/Omega/MultishotPrefix",
+        "statKeys": [
+          "multishot"
+        ]
+      },
+      {
+        "latin": "sci",
+        "tag": "/Lotus/Language/Omega/SlashPrefix",
+        "statKeys": [
+          "slash_damage"
+        ]
+      },
+      {
+        "latin": "tempi",
+        "tag": "/Lotus/Language/Omega/ComboDurationPrefix",
+        "statKeys": [
+          "combo_duration"
+        ]
+      },
+      {
+        "latin": "toxi",
+        "tag": "/Lotus/Language/Omega/ToxinPrefix",
+        "statKeys": [
+          "toxin_damage"
+        ]
+      },
+      {
+        "latin": "vexi",
+        "tag": "/Lotus/Language/Omega/ElectricityPrefix",
+        "statKeys": [
+          "electricity_damage"
+        ]
+      },
+      {
+        "latin": "visi",
+        "tag": "/Lotus/Language/Omega/DamagePrefix",
+        "statKeys": [
+          "damage",
+          "melee_damage"
+        ]
+      },
+      {
+        "latin": "zeti",
+        "tag": "/Lotus/Language/Omega/RecoilPrefix",
+        "statKeys": [
+          "recoil"
+        ]
+      }
+    ],
+    "suffix": [
+      {
+        "latin": "ada",
+        "tag": "/Lotus/Language/Omega/InfestedDamageSuffix",
+        "statKeys": [
+          "infested_damage"
+        ]
+      },
+      {
+        "latin": "ata",
+        "tag": "/Lotus/Language/Omega/DamageSuffix",
+        "statKeys": [
+          "damage",
+          "melee_damage"
+        ]
+      },
+      {
+        "latin": "bin",
+        "tag": "/Lotus/Language/Omega/MaxAmmoSuffix",
+        "statKeys": [
+          "max_ammo"
+        ]
+      },
+      {
+        "latin": "cak",
+        "tag": "/Lotus/Language/Omega/PunctureSuffix",
+        "statKeys": [
+          "puncture_damage"
+        ]
+      },
+      {
+        "latin": "can",
+        "tag": "/Lotus/Language/Omega/MultishotSuffix",
+        "statKeys": [
+          "multishot"
+        ]
+      },
+      {
+        "latin": "con",
+        "tag": "/Lotus/Language/Omega/GrineerDamageSuffix",
+        "statKeys": [
+          "grineer_damage"
+        ]
+      },
+      {
+        "latin": "cron",
+        "tag": "/Lotus/Language/Omega/CritChanceSuffix",
+        "statKeys": [
+          "crit_chance",
+          "melee_crit_chance"
+        ]
+      },
+      {
+        "latin": "cta",
+        "tag": "/Lotus/Language/Omega/MeleeFinisherDamageSuffix",
+        "statKeys": [
+          "finisher_damage"
+        ]
+      },
+      {
+        "latin": "des",
+        "tag": "/Lotus/Language/Omega/ProcTimeSuffix",
+        "statKeys": [
+          "status_duration"
+        ]
+      },
+      {
+        "latin": "dex",
+        "tag": "/Lotus/Language/Omega/StatusChanceSuffix",
+        "statKeys": [
+          "status_chance"
+        ]
+      },
+      {
+        "latin": "do",
+        "tag": "/Lotus/Language/Omega/FrostSuffix",
+        "statKeys": [
+          "cold_damage"
+        ]
+      },
+      {
+        "latin": "dra",
+        "tag": "/Lotus/Language/Omega/FireRateSuffix",
+        "statKeys": [
+          "fire_rate",
+          "melee_attack_speed"
+        ]
+      },
+      {
+        "latin": "lis",
+        "tag": "/Lotus/Language/Omega/ZoomSuffix",
+        "statKeys": [
+          "zoom"
+        ]
+      },
+      {
+        "latin": "mag",
+        "tag": "/Lotus/Language/Omega/RecoilSuffix",
+        "statKeys": [
+          "recoil"
+        ]
+      },
+      {
+        "latin": "nak",
+        "tag": "/Lotus/Language/Omega/ProjectileSpeedSuffix",
+        "statKeys": [
+          "projectile_speed"
+        ]
+      },
+      {
+        "latin": "nem",
+        "tag": "/Lotus/Language/Omega/ComboDurationSuffix",
+        "statKeys": [
+          "combo_duration"
+        ]
+      },
+      {
+        "latin": "nent",
+        "tag": "/Lotus/Language/Omega/SlideCritChanceSuffix",
+        "statKeys": [
+          "slide_crit_chance"
+        ]
+      },
+      {
+        "latin": "nok",
+        "tag": "/Lotus/Language/Omega/PunchThroughSuffix",
+        "statKeys": [
+          "punch_through"
+        ]
+      },
+      {
+        "latin": "nus",
+        "tag": "/Lotus/Language/Omega/MeleeComboGainBonusSuffix",
+        "statKeys": [
+          "extra_combo_chance"
+        ]
+      },
+      {
+        "latin": "pha",
+        "tag": "/Lotus/Language/Omega/FireSuffix",
+        "statKeys": [
+          "heat_damage"
+        ]
+      },
+      {
+        "latin": "sus",
+        "tag": "/Lotus/Language/Omega/SlashSuffix",
+        "statKeys": [
+          "slash_damage"
+        ]
+      },
+      {
+        "latin": "tak",
+        "tag": "/Lotus/Language/Omega/ReloadSpeedSuffix",
+        "statKeys": [
+          "reload_speed"
+        ]
+      },
+      {
+        "latin": "tin",
+        "tag": "/Lotus/Language/Omega/ClipSizeSuffix",
+        "statKeys": [
+          "magazine_capacity"
+        ]
+      },
+      {
+        "latin": "tio",
+        "tag": "/Lotus/Language/Omega/ElectricitySuffix",
+        "statKeys": [
+          "electricity_damage"
+        ]
+      },
+      {
+        "latin": "tis",
+        "tag": "/Lotus/Language/Omega/CritDamageSuffix",
+        "statKeys": [
+          "crit_damage"
+        ]
+      },
+      {
+        "latin": "ton",
+        "tag": "/Lotus/Language/Omega/ImpactSuffix",
+        "statKeys": [
+          "impact_damage"
+        ]
+      },
+      {
+        "latin": "tor",
+        "tag": "/Lotus/Language/Omega/AttackRangeSuffix",
+        "statKeys": [
+          "melee_range"
+        ]
+      },
+      {
+        "latin": "tox",
+        "tag": "/Lotus/Language/Omega/ToxinSuffix",
+        "statKeys": [
+          "toxin_damage"
+        ]
+      },
+      {
+        "latin": "tron",
+        "tag": "/Lotus/Language/Omega/CorpusDamageSuffix",
+        "statKeys": [
+          "corpus_damage"
+        ]
+      },
+      {
+        "latin": "um",
+        "tag": "/Lotus/Language/Omega/MeleeComboInitialBonusSuffix",
+        "statKeys": [
+          "initial_combo"
+        ]
+      },
+      {
+        "latin": "us",
+        "tag": "/Lotus/Language/Omega/MeleeComboHeavyEfficiencySuffix",
+        "statKeys": [
+          "heavy_attack_efficiency"
+        ]
+      }
+    ]
+  },
+  "naming": {
+    "affixAlphabet": "latin",
+    "negativeStatsOmitted": true,
+    "structure": {
+      "twoPositive": "前缀 + 后缀，连写成一个词（例：critatis = crita + tis）",
+      "threePositive": "前缀-前缀 + 后缀，只在第一个前缀后加连字符，后缀与第二个前缀连写（例：crita-vexitis = crita + vexi + tis）",
+      "order": "词缀顺序由游戏内部属性顺序决定，社区无法稳定反推；负面词条不进名字"
+    },
+    "parseSteps": [
+      "统一转小写，按 - 切成 1 段或 2 段",
+      "第 1 段是第一个前缀；最后一段是「前缀+后缀」的连写",
+      "在最后一段上枚举切点，取「左半段命中前缀表、右半段命中后缀表」的最长左半段",
+      "每段词缀查 statKeys，再按武器类别过滤（同一词缀在不同类别下含义不同）",
+      "负面属性不在名字里，只能从卡面词条读"
+    ],
+    "render": "把词缀解析出的 stat 用 label 以 · 连接；未识别的词缀保留拉丁原文，不要猜",
+    "ambiguities": [
+      {
+        "affix": "crita / cron",
+        "statKeys": [
+          "crit_chance",
+          "melee_crit_chance"
+        ],
+        "note": "近战紫卡用的是「暴击几率（重击时 x2）」，词缀与远程暴击率相同，必须靠武器类别区分"
+      },
+      {
+        "affix": "croni / dra",
+        "statKeys": [
+          "fire_rate",
+          "melee_attack_speed"
+        ],
+        "note": "远程显示射速，近战显示攻击速度"
+      },
+      {
+        "affix": "visi / ata",
+        "statKeys": [
+          "damage",
+          "melee_damage"
+        ],
+        "note": "远程显示伤害，近战显示近战伤害"
+      }
+    ],
+    "guofuNote": "国际服简中客户端不翻译词缀名，显示拉丁词缀；国服（WeGame）把词缀翻成中文并用「·」连接，但官方中文词缀表没有公开数据源，本文件因此用词条中文名（label）生成中文名，语义等价。"
+  },
+  "samples": [
+    {
+      "weapon": "Nataruk",
+      "latin": "sati-critaata",
+      "labelOrder": [
+        "multishot",
+        "crit_chance",
+        "damage"
+      ],
+      "zh": "多重射击·暴击几率·伤害",
+      "stats": [
+        {
+          "key": "crit_chance",
+          "value": 90.4
+        },
+        {
+          "key": "multishot",
+          "value": 60.2
+        },
+        {
+          "key": "damage",
+          "value": 94.2
+        },
+        {
+          "key": "recoil",
+          "value": 42.4,
+          "curse": true
+        }
+      ],
+      "source": "https://switch.warframe.market/auction/6a4bc6178928a5000a3eb770"
+    },
+    {
+      "weapon": "Cortege",
+      "latin": "crita-vexitis",
+      "labelOrder": [
+        "crit_chance",
+        "electricity_damage",
+        "crit_damage"
+      ],
+      "zh": "暴击几率·电击伤害·暴击伤害",
+      "stats": [
+        {
+          "key": "crit_damage",
+          "value": 67.9
+        },
+        {
+          "key": "crit_chance",
+          "value": 102
+        },
+        {
+          "key": "electricity_damage",
+          "value": 109.6
+        },
+        {
+          "key": "reload_speed",
+          "value": 79.4,
+          "curse": true
+        }
+      ],
+      "source": "https://xbox.warframe.market/auction/6992f519dfac980289b2593f"
+    },
+    {
+      "weapon": "Catchmoon",
+      "latin": "critatis",
+      "labelOrder": [
+        "crit_chance",
+        "crit_damage"
+      ],
+      "zh": "暴击几率·暴击伤害",
+      "stats": [
+        {
+          "key": "crit_damage",
+          "value": 65
+        },
+        {
+          "key": "crit_chance",
+          "value": 109.7
+        },
+        {
+          "key": "zoom",
+          "value": 20.3,
+          "curse": true
+        }
+      ],
+      "source": "https://steamcommunity.com/app/230410/discussions/0/3378284761891684816/"
+    }
+  ],
+  "notes": [
+    "共 40 个 stat（41 个 locTag，射速的两个 locTag 合并）。",
+    "其中 34 个 stat 参与紫卡词缀命名；连击数获得几率（combo_chance_on_hit）与航道星舰 5 个神器词条没有词缀，只作词典保留。",
+    "模板中的 |val| 是数值占位符，渲染时替换为带符号的数值；percent 词条拼 %，flat/seconds 按模板原样。",
+    "数据随 warframe-public-export-plus 更新：npm run data:riven 重新生成（新 locTag 未登记时会直接报错，避免静默漏词条）。"
+  ]
+}

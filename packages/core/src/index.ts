@@ -6,6 +6,8 @@ export type { WfmClientOptions } from './wfm/client'
 export { ItemIndex, normalizeName } from './data/index'
 export type { ItemIndexData } from './data/index'
 export { matchOcr, normalizeOcrText, similarity } from './ocr/match'
+export { RIVEN_DATA, describeRivenName } from './riven'
+export type { RivenAffixHit, RivenData, RivenParseResult, RivenStatDef } from './riven'
 export type { OcrConfidence, OcrMatch } from './ocr/match'
 export {
   RELIC_PROBABILITIES,
