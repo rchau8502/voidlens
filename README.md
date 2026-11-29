@@ -55,8 +55,9 @@ npm run build
 git clone git@github.com:rchau8502/voidlens.git && cd voidlens
 node scripts/dev-sync.mjs          # 拉最新 + 缺依赖时装依赖 + 打印下一步
 node scripts/dev-sync.mjs --check  # typecheck + 单测 + 构建
-node scripts/dsh-sync.mjs          # 把仓库里的 DSH 技能装到本机 DS Bot
 ```
+
+DS Bot 技能统一放在技能仓库 [`rchau8502/codex-skills`](https://github.com/rchau8502/codex-skills)，用它的 `scripts/dsh_sync.py` 同步到本机。
 
 给 AI 代理的说明在 [AGENTS.md](AGENTS.md)，当前进度与坑在 [docs/handoff.md](docs/handoff.md)；每段工作结束更新 handoff 再提交。
 

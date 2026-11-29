@@ -38,7 +38,14 @@
 git clone git@github.com:rchau8502/voidlens.git && cd voidlens
 node scripts/dev-sync.mjs          # 拉最新 + 缺依赖时装依赖 + 打印状态
 node scripts/dev-sync.mjs --check  # 额外跑 typecheck + 单测 + 构建
-node scripts/dsh-sync.mjs          # 把仓库里的技能安装到本机 DS Bot（~/.agents/skills）
+```
+
+DS Bot 技能不在本仓库，统一放在 `rchau8502/codex-skills` → `personal-skills/`：
+
+```bash
+git clone git@github.com:rchau8502/codex-skills.git
+python3 codex-skills/scripts/dsh_sync.py           # 装到 ~/.agents/skills
+python3 codex-skills/scripts/dsh_sync.py --force   # 覆盖更新
 ```
 
 提交前跑 `node scripts/dev-sync.mjs --check`，全绿再 push。

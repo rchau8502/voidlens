@@ -46,4 +46,6 @@ python apps/overlay/run_overlay.py --hotkey ctrl+alt+r
 
 ## 交接
 
-每完成一段工作：更新 `docs/handoff.md` 的「当前状态 / 下一步 / 已知坑」，然后提交。跨设备用 `node scripts/dev-sync.mjs`（见下）。
+每完成一段工作：更新 `docs/handoff.md` 的「当前状态 / 下一步 / 已知坑」，然后提交。
+
+跨设备：项目代码用 `node scripts/dev-sync.mjs` 同步；DS Bot 技能放在技能仓库 `rchau8502/codex-skills`（`personal-skills/`），用它的 `scripts/dsh_sync.py` 安装，不要在本仓库里再放技能。
