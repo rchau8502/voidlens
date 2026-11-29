@@ -47,6 +47,24 @@ npm test
 npm run build
 ```
 
+## 跨设备继续开发
+
+仓库：`rchau8502/voidlens`（private）。新设备：
+
+```bash
+git clone git@github.com:rchau8502/voidlens.git && cd voidlens
+node scripts/dev-sync.mjs          # 拉最新 + 缺依赖时装依赖 + 打印下一步
+node scripts/dev-sync.mjs --check  # typecheck + 单测 + 构建
+node scripts/dsh-sync.mjs          # 把仓库里的 DSH 技能装到本机 DS Bot
+```
+
+给 AI 代理的说明在 [AGENTS.md](AGENTS.md)，当前进度与坑在 [docs/handoff.md](docs/handoff.md)；每段工作结束更新 handoff 再提交。
+
+## 界面
+
+![首页](docs/screenshots/ui-home-desktop.png)
+![遗物详情](docs/screenshots/ui-relic-detail.png)
+
 ## 合规
 
 - 只读取屏幕/公开 API 与官方导出数据，不注入游戏进程，不自动点击、按键或挂机（DE 第三方政策红线，自动化操作会 2035）

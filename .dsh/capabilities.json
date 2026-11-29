@@ -1,0 +1,6 @@
+{
+  "skills": ["voidlens-dev"],
+  "mcp": [],
+  "packs": [],
+  "note": "本文件只记录 VoidLens 需要安装到 DS Bot 的技能/插件名称，不含任何 key；安装用 node scripts/dsh-sync.mjs"
+}
