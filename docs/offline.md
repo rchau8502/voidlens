@@ -59,11 +59,11 @@ node scripts/snapshot-prices.mjs --out /tmp/s.json --gap 200
 
 ## 自动日更（GitHub Actions）
 
-`.github/workflows/snapshot.yml`：每天 `19:17 UTC`（北京次日 03:17）跑 `node scripts/snapshot-prices.mjs --gap 320`（全量约 5–6 分钟），再用 `scripts/snapshot-changed.mjs` 判断是否「有实质变化」——比较时忽略 `generatedAt` 与 `count`，所以只是抓取时间不同不会污染历史。
+`.github/workflows/snapshot.yml`：每天 `19:17 UTC`（北京次日 03:17）跑 `node scripts/snapshot-prices.mjs --gap 320`（全量实测约 12 分钟，`timeout-minutes: 40`），再用 `scripts/snapshot-changed.mjs` 判断是否「有实质变化」——比较时忽略 `generatedAt` 与 `count`，所以只是抓取时间不同不会污染历史。
 
 - 有变化 → 机器人（`voidlens-bot`）提交 `apps/web/data/price-snapshot.json` 并推送；推送同时触发 CI 与 Vercel 重新部署，线上快照随之更新。
 - 无变化 → 不提交、不重新部署，保持仓库安静。
-- 手动触发：Actions → **Refresh price snapshot** → Run workflow，可选 `limit`（只跑前 N 件做调试）与 `dry_run`（只跑不提交）。
+- 手动触发：Actions → **Refresh price snapshot** → Run workflow，可选 `limit`（只跑前 N 件做调试，**带 limit 时永不提交**）与 `dry_run`（只跑不提交）。
 - 权限只用 `GITHUB_TOKEN`（`permissions: contents: write`），不需要任何 secret；`concurrency` 保证同一时间只有一个快照任务。
 - 判断逻辑本地可复现：`npm run data:snapshot:check`（退出码 0 无变化 / 1 有变化，配合 `GITHUB_OUTPUT` 输出 `changed`/`summary`）。
 
