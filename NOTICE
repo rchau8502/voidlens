@@ -1,0 +1,32 @@
+VoidLens · 虚空透镜
+===================
+
+本项目是非官方粉丝作品，与 Digital Extremes Ltd. 无关，也未获其背书。
+Warframe 及相关名称、素材、游戏数据是其各自权利人的商标或版权财产。
+
+代码许可
+--------
+本仓库代码以 MIT 许可发布，见 LICENSE。仅覆盖本仓库中的源代码，
+不覆盖其中的第三方数据（见下）。
+
+第三方数据来源
+--------------
+1. warframe.market（https://warframe.market）
+   通过其公开 v2 API 读取物品目录与挂单价格，遵循其 API Rules：
+   可识别 User-Agent、本地缓存、限速（读接口 ≤3 req/s，拍卖接口 ≤2 req/s）、
+   不镜像整站。价格数据版权归 warframe.market 及其用户所有。
+
+2. warframe-public-export-plus（https://github.com/calamity-inc/warframe-public-export-plus，
+   npm 包 `warframe-public-export-plus` 0.6.13，MIT License）
+   提供游戏导出的物品/遗物/词条标签与多语言文本。MIT 许可全文见其仓库。
+
+3. Warframe 官方游戏数据
+   物品名、遗物奖励、紫卡词条名称取自游戏官方本地化导出文件；
+   本项目仅做中英文对照与价格聚合，不包含游戏本体素材。
+
+使用边界
+--------
+- 不注入游戏进程，不修改游戏文件，不自动点击、不发送按键、不挂机。
+- 不提供自动化交易、自动上架或任何规避游戏机制的功能。
+- 不收费、无广告、不售卖数据；本项目为公益性质。
+- 价格与期望值均为玩家挂单的统计结果，仅供参考。

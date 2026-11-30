@@ -10,12 +10,13 @@
 - **UI 已换成方向 A「轨道厅」**：青=交互、金=价值、76px 图标轨 + 移动端 5 tab，提交 54c5961。
 - **悬浮窗**：Windows Python 版已发 release `overlay-v0.1.2`（exe 约 31MB）；macOS Swift 版可本地构建（`apps/overlay/macos/`）。两边都只读屏幕，OCR + 本地匹配 + WM 价格。
 - **CI**：`.github/workflows/ci.yml`（Node 22 全量构建）、`overlay-windows.yml`（pytest + PyInstaller，tag `overlay-v*` 发 release）。
-- **仓库**：`rchau8502/voidlens`（private），默认分支 `main`。
+- **仓库**：`rchau8502/voidlens`（2026-11-30 转为 public，MIT 许可 + NOTICE 数据声明），默认分支 `main`。
 - **线上**：<https://voidlens.vercel.app> 已上线（Vercel Hobby，root dir `apps/web`，Project ID `prj_yhQEASOSydBbPTUbf2aLRsdF7Ks2`，团队 `richs-projects-646d2c36`）。health 返回 items 3893 / relics 772；五个页面 200、`/nope` 404；`/api/riven/auctions` 实测 77 样本。Deployment Protection 已关闭，否则全站 302 到 Vercel 登录。
-- **部署**：定位为**公益项目**（m00630，不收费/不接广告/不卖数据 → Hobby 非商业合规）。只上 Vercel（用户无服务器）；`apps/web/next.config.ts` 按 `process.env.VERCEL` 分流 standalone；`docs/deploy.md` 为 Vercel 主线 + 排错表 + 公益合规边界；`.github/workflows/uptime.yml` 每 30 分钟探活、失败开 issue（需仓库变量 `VOIDLENS_URL`）。
+- **部署**：定位为**公益项目**（不收费/不接广告/不卖数据 → Vercel Hobby 非商业条款合规）。网页托管在 Vercel（作者无服务器）；`apps/web/next.config.ts` 按 `process.env.VERCEL` 分流 standalone；`docs/deploy.md` 为 Vercel 主线 + 排错表 + 公益合规边界；`.github/workflows/uptime.yml` 每 30 分钟探活、失败开 issue（需仓库变量 `VOIDLENS_URL`）。
 
 ## 下一步（按优先级）
 
+0. **正式版 = Electron/Tauri 一体化桌面应用**（2026-11-30 定案）：本地起服务、不依赖托管，用户电脑即伺服器；整合网页版界面 + 悬浮窗，内置价格快照做离线可用。名字定案 **VoidLens · 虚空透镜**；仓库已公开，宣传视频由本仓库自制（网页实拍 + 悬浮窗界面示意）。
 1. **离线模式**：价格快照（每日从 WM 拉最低价/P25/中位/在线数 → GitHub Release JSON）+ 本地缓存 + 时效标签（<15min 实时 / <6h 近期 / >24h 灰显）；随后 PWA。
 2. 悬浮窗按 UI token 对齐（面板 94% 不透明、金线、金色价格）。
 3. 紫卡估价：50 个正面词条收进「常用/更多」。

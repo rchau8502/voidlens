@@ -1,34 +1,51 @@
 # VoidLens · 虚空透镜
 
-中文 Warframe 助手：**中文查价、交易话术、遗物开核桃期望值**。
+**中文 Warframe 助手：中文查价、开核桃（遗物）期望值、紫卡词条解析与估价。**
 
-**线上地址：<https://voidlens.vercel.app>**（免费、公益，无需注册；部署在 Vercel iad1，国内访问偏慢）
+[![CI](https://github.com/rchau8502/voidlens/actions/workflows/ci.yml/badge.svg)](https://github.com/rchau8502/voidlens/actions/workflows/ci.yml)
+[![Overlay (Windows)](https://github.com/rchau8502/voidlens/actions/workflows/overlay-windows.yml/badge.svg)](https://github.com/rchau8502/voidlens/actions/workflows/overlay-windows.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-做这个项目的原因很简单：AlecaFrame 功能强，但界面和开核桃识别卡在英文；中文用户要的不是翻译版，是「中文客户端直接能用、开核桃那一刻给答案」。
+**在线体验：<https://voidlens.vercel.app>**（免费、无需注册）
 
-## 现在能做什么
+![首页](docs/screenshots/ui-home-desktop.png)
 
-- **中文查价**：中文名 / 英文名 / slug 都能搜（3,893 个可交易物品），显示 warframe.market 最低价、中位价、求购价、在线卖家数
-- **交易话术**：一键复制中英双语私聊模板，省去中英转换
-- **遗物规划**：772 个遗物，每次开核桃的 6 组奖励全部中文显示；按完整 / 光辉精炼计算期望白金（Σ 概率 × 在售中位价），标出最值奖励
+AlecaFrame 功能很强，但界面和开核桃识别都卡在英文客户端。VoidLens 解决的不是「翻译」，而是「中文客户端直接能用、开核桃那一刻给答案」。
+
+## 能做什么
+
+- **中文查价**：中文名 / 英文名 / slug 都能搜（3,893 个可交易物品），显示 warframe.market 最低价、中位价、求购价、在线卖家数，一键复制中英双语交易话术
+- **遗物规划**：772 个遗物、每次开核桃的 6 组奖励全部中文显示；按完整 / 光辉精炼算期望白金（Σ 概率 × 在售中位价），标出最值奖励
+- **紫卡词条解析**：粘贴拉丁名，还原中文词条顺序，按武器类别消歧
+- **紫卡估价**：选武器 + 词条，查 warframe.market 紫卡拍卖一口价，给出最低 / P25 / 中位与异常单标注
+- **Windows 悬浮窗（实验版）**：开核桃奖励界面按 `Ctrl+Alt+R`，自动 OCR 出四件奖励的中文名与价格，置顶显示
 
 数据全部只读：不注入游戏、不自动点击、不代下单。
 
-## 技术结构
+## 快速开始
+
+**网页版**：直接开 <https://voidlens.vercel.app>，不用装任何东西。
+
+**Windows 悬浮窗**：到 [Releases](https://github.com/rchau8502/voidlens/releases) 下载 `VoidLensOverlay.exe`（单文件，双击即用，不需要 Python）。
+
+- 前提：系统装了**中文 OCR 语言包**（中文版 Windows 一般自带；否则 设置 → 时间和语言 → 语言 → 中文(简体) → 语言选项 → 光学字符识别）。v0.1.3 起启动会自检，缺包会在浮窗顶部红字提示。
+- 游戏需用**窗口化 / 无边框全屏**，独占全屏下浮窗不显示。
+- 详细用法、限制与已知坑见 [apps/overlay/README.md](apps/overlay/README.md) 与 [docs/windows-overlay.md](docs/windows-overlay.md)。
+
+## 项目结构
 
 ```
-packages/core
-  src/wfm/         warframe.market v2 客户端：令牌桶限速（2.5 req/s）、缓存 + single-flight、429/509 重试
-  src/data/        中文物品索引：中文名 / 英文名 / slug / gameRef 搜索
-  src/relics/      遗物期望值计算（官方概率表：完整/优良/无瑕/光辉）
-apps/web            Next.js 16 网页版（查价 + 遗物规划 + 3 个 API route）
-tools               数据构建：拉 WM 目录、由 wpep 生成遗物数据
+packages/core        WM v2 客户端（限速/缓存/single-flight）、中文物品索引、遗物估值、紫卡解析、OCR 匹配层
+apps/web             Next.js 16 网页版（查价 / 遗物 / 紫卡 / 估价 + API routes）
+apps/overlay         Windows 悬浮窗（Python 3.12 + Windows 自带 OCR）；macos/ 下有 Swift 参考实现
+tools                数据构建：拉 WM 目录、由 warframe-public-export-plus 生成遗物与紫卡数据
 ```
 
 ## 数据
 
 - `apps/web/data/wm-items.json`：warframe.market `/v2/items`（`Language: zh-hans`，3,893 条，含中英文名）
 - `apps/web/data/relics.json`：warframe-public-export-plus 的遗物表 + WM 物品反查，772 个遗物、4,634 条奖励
+- `apps/web/data/riven.json`、`packages/core/src/data/riven-zh.json`：紫卡词条与前后缀中文映射
 
 更新数据：
 
@@ -45,46 +62,26 @@ npm run data:relics
 ```bash
 npm ci
 npm run dev        # http://localhost:3000
-npm test
+npm test           # 38 项单测（core + web）
 npm run build
+node scripts/dev-sync.mjs --check   # typecheck + 单测 + 构建
 ```
 
-## 跨设备继续开发
-
-仓库：`rchau8502/voidlens`（private）。新设备：
-
-```bash
-git clone git@github.com:rchau8502/voidlens.git && cd voidlens
-node scripts/dev-sync.mjs          # 拉最新 + 缺依赖时装依赖 + 打印下一步
-node scripts/dev-sync.mjs --check  # typecheck + 单测 + 构建
-```
-
-DS Bot 技能统一放在技能仓库 [`rchau8502/codex-skills`](https://github.com/rchau8502/codex-skills)，用它的 `scripts/dsh_sync.py` 同步到本机。
-
-给 AI 代理的说明在 [AGENTS.md](AGENTS.md)，当前进度与坑在 [docs/handoff.md](docs/handoff.md)；每段工作结束更新 handoff 再提交。
-
-## 界面
-
-![首页](docs/screenshots/ui-home-desktop.png)
-![遗物详情](docs/screenshots/ui-relic-detail.png)
-
-## 合规
-
-- 只读取屏幕/公开 API 与官方导出数据，不注入游戏进程，不自动点击、按键或挂机（DE 第三方政策红线，自动化操作会 2035）
-- warframe.market 遵守其 API Rules：可识别 UA、缓存、限速、不镜像整站
+需要 Node 22+。悬浮窗要 Python 3.12（`winsdk` 在 3.13 没有 wheel）。
 
 ## Roadmap
 
-- v1（当前）：网页版中文查价 + 遗物规划
-- v2：Windows 悬浮窗，中文客户端直接 OCR 识别开核桃奖励屏并实时给价（方案见 [docs/v2-ocr-overlay.md](docs/v2-ocr-overlay.md)；OCR 文本→物品匹配层已在 `packages/core/src/ocr/match.ts` 实现）
-- v3：WM 账号只读绑定 + 用户确认后逐条上架/改价；国服 trade.wf.qq.com 只读参考
+- **v1（已完成）**：网页版中文查价 + 遗物规划 + 紫卡解析/估价，已上线
+- **v2（进行中）**：Windows 悬浮窗真机验收；Electron/Tauri 一体化桌面版——把网页版和悬浮窗收进同一个应用，**本地起服务、不依赖任何托管**，并内置价格快照支持离线查看
+- **v3**：WM 账号只读绑定 + 用户确认后逐条上架/改价；国服 `trade.wf.qq.com` 只读参考
 
-## Windows 悬浮窗（实验版）
+## 合规与免责
 
-`apps/overlay` 是一个独立的 Python 桌面程序：奖励界面按 `Ctrl+Alt+R`（或用 `--auto` 读 EE.log 自动触发），
-截取屏幕中央奖励区 → Windows 自带中文 OCR → 匹配物品 → 置顶小窗显示 warframe.market 最低价/中位价。
+- 只读取屏幕 / 公开 API / 官方导出数据；**不注入游戏进程，不自动点击、不宏、不挂机**（DE 第三方政策红线）
+- 遵守 warframe.market API Rules：可识别 UA、本地缓存、限速、不镜像整站
+- 本项目是非官方粉丝作品，与 Digital Extremes 无关；Warframe 及相关名称是其商标
+- 价格来自玩家挂单，仅供参考；交易盈亏自负
 
-- 只读屏幕与日志，不注入游戏、不自动点击
-- Windows 构建由 GitHub Actions `overlay-windows.yml` 产出 `VoidLensOverlay.exe`
-- 使用说明与限制见 [apps/overlay/README.md](apps/overlay/README.md)
-- macOS 版（Swift + Vision + ScreenCaptureKit，用于无 Windows 机器上验证流程）在 `apps/overlay/macos`，`./build.sh` 生成 `.app`
+## 许可
+
+代码以 [MIT](LICENSE) 发布。第三方数据与商标声明见 [NOTICE](NOTICE)。
