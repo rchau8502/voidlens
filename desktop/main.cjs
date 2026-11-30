@@ -107,6 +107,18 @@ function createPanelWindow() {
   harden(panelWindow)
   panelWindow.setAlwaysOnTop(true, 'screen-saver')
   panelWindow.loadURL(`${BASE_URL}/?panel=1`)
+  panelWindow.webContents.on('did-finish-load', () => {
+    // 无边框窗口：顶部留一条可拖动的空白区，Esc 收起
+    void panelWindow.webContents.insertCSS(
+      'body::before{content:"";position:fixed;top:0;left:0;right:0;height:26px;-webkit-app-region:drag;z-index:99999}',
+    )
+  })
+  panelWindow.webContents.on('before-input-event', (event, input) => {
+    if (input.type === 'keyDown' && input.key === 'Escape') {
+      event.preventDefault()
+      panelWindow.hide()
+    }
+  })
   panelWindow.on('blur', () => {
     if (panelWindow && !panelWindow.isDestroyed()) panelWindow.hide()
   })
