@@ -4,6 +4,9 @@
     VoidLensOverlay.exe            手动模式：奖励界面按 Ctrl+Alt+R
     VoidLensOverlay.exe --auto     读 EE.log，奖励选择界面出现时自动识别
     VoidLensOverlay.exe --debug    额外打印 OCR 原始行，便于排查识别问题
+    VoidLensOverlay.exe --account  启动时同步账号（读游戏进程里的登录票据 → 官方快照），
+                                   奖励面板会标「已精通 / 已拥有 / 未拥有」
+    VoidLensOverlay.exe --account-probe  只诊断能不能找到票据，不请求账号端点
 """
 
 from __future__ import annotations
@@ -14,6 +17,7 @@ import sys
 import threading
 import time
 
+from . import account
 from . import capture
 from . import ocr as ocr_module
 from .hotkey import HotkeyListener
@@ -45,6 +49,9 @@ class App:
         self._busy = threading.Lock()
         self._closing = False
 
+        self.ownership: account.Ownership | None = None
+        self.account_error: str | None = None
+
         self.overlay = Overlay(
             on_refresh=self.request_capture,
             on_quit=self.shutdown,
@@ -65,12 +72,47 @@ class App:
         except RuntimeError as exc:  # 热键被占用等
             self.hotkey_error = str(exc)
 
+        self.account_thread: threading.Thread | None = None
+        if getattr(args, "account", False):
+            self.account_thread = threading.Thread(target=self._account_loop, name="account-sync", daemon=True)
+            self.account_thread.start()
+
         self.watcher: LogWatcher | None = None
         if args.auto:
             path = args.log_path or default_log_path()
             self.watcher = LogWatcher(path, on_choice=self.request_capture)
             self.watcher.start()
             self.overlay.set_status(f"自动模式：监视 {path}")
+
+    # ---- 账号同步 -------------------------------------------------
+    def _account_loop(self) -> None:
+        """后台同步账号：启动一次，之后每 10 分钟刷新（游戏里换了装备不用重开）。"""
+        from . import warframe_memory
+
+        while not self._closing:
+            try:
+                ownership = warframe_memory.sync()
+                self.ownership = ownership
+                self.account_error = None
+                mastered = sum(
+                    1
+                    for ref in ownership.owned
+                    if account.mastery_state(ownership, ref) == "mastered"
+                )
+                self.overlay.set_status(f"账号已同步 · {len(ownership)} 件 · 已精通 {mastered}", tone="ok")
+                self.overlay.set_message("")
+            except (account.AccountSyncError, account.AccountSyncUnavailable) as exc:
+                self.account_error = str(exc)
+                if not self.ownership:
+                    self.overlay.set_status("账号未同步（奖励仍可识别价格）", tone="warn")
+                    self.overlay.set_message(f"{exc}。详见 docs/account-sync.md。")
+            except Exception as exc:  # noqa: BLE001 - 不能因为同步挂掉整个悬浮窗
+                self.account_error = account.redact(str(exc))
+                self.overlay.set_message(f"账号同步出错：{self.account_error}")
+            for _ in range(600):
+                if self._closing:
+                    return
+                time.sleep(1)
 
     # ---- 触发 -----------------------------------------------------
     def request_capture(self) -> None:
@@ -138,6 +180,10 @@ class App:
                     note = " · ".join(parts)
                 else:
                     price_text = "无在售"
+            item = self.index.by_slug.get(match.item.slug)
+            badge = account.badge_text(account.mastery_state(self.ownership, item.game_ref if item else None))
+            if badge:
+                note = (badge + " · " + note).strip(" ·")
             if match.confidence != "high":
                 note = (note + " · 识别存疑").strip(" ·")
             rows.append({"name": name, "price": price_text, "note": note})
@@ -210,12 +256,24 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--hotkey", default="ctrl+alt+r", help="热键，形如 ctrl+alt+r")
     parser.add_argument("--items", default=None, help="自定义 items.json 路径")
     parser.add_argument("--log-path", default=None, help="自定义 EE.log 路径")
+    parser.add_argument("--account", action="store_true", help="同步账号，给奖励标「已拥有/已精通」")
+    parser.add_argument("--account-probe", action="store_true", help="只诊断能否找到登录票据，不请求账号端点")
     return parser.parse_args(argv)
 
 
 def main(argv: list[str] | None = None) -> int:
     enable_dpi_awareness()
     args = parse_args(argv)
+    if getattr(args, "account_probe", False):
+        from . import warframe_memory
+
+        try:
+            probe = warframe_memory.probe_only()
+            print(probe.describe(), flush=True)
+            return 0 if probe.found else 1
+        except account.AccountSyncUnavailable as exc:
+            print(str(exc), file=sys.stderr)
+            return 2
     try:
         app = App(args)
     except ocr_module.OcrUnavailable:
