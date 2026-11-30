@@ -1,15 +1,22 @@
 import path from 'node:path'
 import type { NextConfig } from 'next'
 
+// Vercel 自己会做函数级依赖追踪，standalone 在那边是多余产物；
+// 自托管（Docker / VPS）才需要，所以按 VERCEL 环境变量分流。
+const onVercel = Boolean(process.env.VERCEL)
+
 const nextConfig: NextConfig = {
   transpilePackages: ['@voidlens/core'],
-  // 自托管部署（Docker / VPS）用 standalone 产物；Vercel 会自动忽略这个选项。
-  output: 'standalone',
-  // monorepo 里 tracing 根必须指到仓库根，否则 standalone 只打进 apps/web
-  outputFileTracingRoot: path.join(__dirname, '../../'),
   outputFileTracingIncludes: {
     '/api/**': ['./data/**'],
   },
+  ...(onVercel
+    ? {}
+    : {
+        output: 'standalone' as const,
+        // monorepo 里 tracing 根必须指到仓库根，否则 standalone 只打进 apps/web
+        outputFileTracingRoot: path.join(__dirname, '../../'),
+      }),
 }
 
 export default nextConfig

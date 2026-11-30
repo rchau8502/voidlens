@@ -18,7 +18,7 @@
 1. **离线模式**：价格快照（每日从 WM 拉最低价/P25/中位/在线数 → GitHub Release JSON）+ 本地缓存 + 时效标签（<15min 实时 / <6h 近期 / >24h 灰显）；随后 PWA。
 2. 悬浮窗按 UI token 对齐（面板 94% 不透明、金线、金色价格）。
 3. 紫卡估价：50 个正面词条收进「常用/更多」。
-4. 部署：用户定「国内和国外都要」→ 单域名双线路（境外 Vercel / 境内港新 VPS，DNS 分线路）。资产已就绪：`Dockerfile`、`deploy/docker-compose.yml`、`deploy/nginx.voidlens.conf`、`scripts/vps-bootstrap.sh`、`.github/workflows/deploy-vps.yml`、`apps/web/app/api/health/route.ts`；详见 `docs/deploy.md`。**待用户提供 VPS + 域名**才能真上线；Dockerfile 未实测（本机无 Docker）。
+4. 部署：用户无服务器/虚拟机（m00591）→ **只上 Vercel**（Root Directory=`apps/web`，5 步见 `docs/deploy.md` 方案一）。配置已按 VERCEL 环境变量分流 standalone（`VERCEL=1 npm run build` 与本地构建都通过）；Hobby 免费版在 iad1（美国），国内 300–600ms，绑自有域名更稳；双线路（境内 VPS）的 Docker/nginx/一键脚本仍留在仓库，等以后有机器。**Vercel 真实构建未验证**（需用户账号授权）。
 5. Windows 实机验收 9 项（见 `docs/windows-overlay.md` 第 8 节）。
 6. 数据缺口：28 个 2026 新遗物（wpep 0.6.13 无数据）；蓝图中文化用 dict.zh 模板拼接。
 
