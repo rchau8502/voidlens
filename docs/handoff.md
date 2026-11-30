@@ -38,6 +38,14 @@
 
 **下一步（拿到 Windows 后按顺序）**：`--account-probe` 看能否找到票据 → `--account --debug` 看面板「账号已同步 · N 件」→ 对照游戏库存抽验 5 件 → 再补「套装缺件」与「紫卡清点」。
 
+## 风险告知与护栏（v0.2.1）
+
+- `docs/risk-agreement.md`：v1.0 告知书——做什么/绝不做什么/风险/用户承诺/撤回方式；程序首启 `--account` 弹同文确认（`--accept-risk` 免窗、`--revoke-consent` 撤回）。
+- `voidlens_overlay/consent.py`：`AGREEMENT_TEXT` + `agreement_digest()`，记录 `version/accepted_at/text_sha256/platform` 存 `%APPDATA%\VoidLens\consent.json`（0600）；文本一改旧同意自动失效。
+- `tests/test_safety_guards.py`：扫源码禁止 `WriteProcessMemory`/`VirtualAllocEx`/`CreateRemoteThread`/`SetWindowsHookEx`/`SendInput`/`keybd_event` 等 14 个 API；域名白名单只允许 `api.warframe.market`/`api.warframe.com`/`mobile.warframe.com`（+注释里的 github.com）；断言 `PROCESS_VM_READ` 且无 `0x1F0FFF`/`PROCESS_VM_WRITE`；断言 `redact()` 存在且被 memory 层调用。
+- 测试 63 项（35 → 63：account 10、consent 10、safety 8 参数化）。
+- 未做：只读权限自检打印、可审计日志、社区复核清单（都写进 risk-agreement 第六节）。
+
 ## 待做
 
 1. **上传视频**（需要账号登录）：B 站 / YouTube，物料见 `docs/promo/upload.md`。

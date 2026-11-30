@@ -7,6 +7,8 @@
     VoidLensOverlay.exe --account  启动时同步账号（读游戏进程里的登录票据 → 官方快照），
                                    奖励面板会标「已精通 / 已拥有 / 未拥有」
     VoidLensOverlay.exe --account-probe  只诊断能不能找到票据，不请求账号端点
+    VoidLensOverlay.exe --accept-risk    不开窗，直接记录「已阅读并同意风险告知」（脚本/批量部署用）
+    VoidLensOverlay.exe --revoke-consent 删除本机的同意记录，账号同步立刻失效
 """
 
 from __future__ import annotations
@@ -258,12 +260,115 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--log-path", default=None, help="自定义 EE.log 路径")
     parser.add_argument("--account", action="store_true", help="同步账号，给奖励标「已拥有/已精通」")
     parser.add_argument("--account-probe", action="store_true", help="只诊断能否找到登录票据，不请求账号端点")
+    parser.add_argument("--accept-risk", action="store_true", help="记录已同意风险告知（不开窗）")
+    parser.add_argument("--revoke-consent", action="store_true", help="删除本机同意记录")
     return parser.parse_args(argv)
+
+
+CONSENT_POINTS = [
+    "只读屏幕、只读日志；--account 时只以 PROCESS_VM_READ 读游戏进程，找游戏自己写入的登录票据。",
+    "不写内存、不注入、不加钩子、不模拟键鼠、不做宏、不挂机、不改游戏文件、不截网络包。",
+    "票据不落盘、不进日志；只向 DE 官方端点要你自己的快照，不向第三方上传账号数据。",
+    "DE 不为第三方工具背书，使用属灰色地带，最坏情况可能被处罚；本项目不承担封号损失。",
+    "你承诺不用它做自动化/代练/工作室，出现异常立刻停用。",
+]
+
+
+def show_consent_dialog() -> bool:
+    """开一个只读的确认窗：全文可滚动，两个按钮。返回是否同意。"""
+    import tkinter as tk
+    from tkinter import scrolledtext
+
+    from . import consent
+
+    root = tk.Tk()
+    root.title("VoidLens · 使用风险告知")
+    root.geometry("720x560")
+    root.configure(bg="#0b0d11")
+    agreed = {"value": False}
+
+    head = tk.Label(
+        root,
+        text="启用「账号同步」前，请读完这段（只需一次）",
+        bg="#0b0d11",
+        fg="#e8edf4",
+        font=("Microsoft YaHei UI", 12, "bold"),
+        anchor="w",
+        padx=18,
+        pady=12,
+    )
+    head.pack(fill="x")
+
+    body = scrolledtext.ScrolledText(
+        root,
+        wrap="word",
+        bg="#12151c",
+        fg="#c8d2df",
+        insertbackground="#c8d2df",
+        relief="flat",
+        font=("Microsoft YaHei UI", 10),
+        padx=14,
+        pady=12,
+    )
+    body.pack(fill="both", expand=True, padx=18, pady=(0, 10))
+    body.insert("1.0", consent.AGREEMENT_TEXT + "\n\n要点：\n" + "\n".join("· " + p for p in CONSENT_POINTS))
+    body.configure(state="disabled")
+
+    bar = tk.Frame(root, bg="#0b0d11")
+    bar.pack(fill="x", padx=18, pady=(0, 14))
+
+    def on_agree() -> None:
+        agreed["value"] = True
+        root.destroy()
+
+    def on_quit() -> None:
+        root.destroy()
+
+    tk.Button(bar, text="退出", command=on_quit, bg="#1b2130", fg="#c8d2df", relief="flat", padx=18, pady=8).pack(side="right")
+    tk.Button(bar, text="我已阅读并同意", command=on_agree, bg="#d9b45a", fg="#141310", relief="flat", padx=18, pady=8).pack(side="right", padx=10)
+
+    root.mainloop()
+    return agreed["value"]
+
+
+def _ensure_consent(args: argparse.Namespace) -> bool:
+    from . import consent
+
+    try:
+        record = consent.load()
+    except consent.ConsentError as exc:
+        print(str(exc), file=sys.stderr)
+        record = None
+    if consent.is_effective(record):
+        return True
+    if getattr(args, "accept_risk", False):
+        consent.accept()
+        print("已记录：你已阅读并同意风险告知（v" + consent.AGREEMENT_VERSION + "）。", flush=True)
+        return True
+    try:
+        accepted = show_consent_dialog()
+    except Exception as exc:  # noqa: BLE001 - 没图形界面时如实报错，不静默放行
+        print(f"打不开确认窗（{exc}），请改用 --accept-risk 或查看 docs/risk-agreement.md", file=sys.stderr)
+        return False
+    if not accepted:
+        print("未同意风险告知，不启用账号同步。", file=sys.stderr)
+        return False
+    record = consent.accept()
+    print(f"已记录同意：{record.accepted_on()}（v{record.version}）", flush=True)
+    return True
 
 
 def main(argv: list[str] | None = None) -> int:
     enable_dpi_awareness()
     args = parse_args(argv)
+    if getattr(args, "revoke_consent", False):
+        from . import consent
+
+        removed = consent.revoke()
+        print("已删除本机的同意记录，账号同步失效。" if removed else "本机没有同意记录。", flush=True)
+        return 0
+    if getattr(args, "account", False) and not _ensure_consent(args):
+        return 3
     if getattr(args, "account_probe", False):
         from . import warframe_memory
 

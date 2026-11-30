@@ -78,7 +78,7 @@ node scripts/dev-sync.mjs --check   # typecheck + 单测 + 构建
 ## 合规与免责
 
 - 只读取屏幕 / 公开 API / 官方导出数据；**不注入游戏进程、不写游戏内存、不自动点击、不宏、不挂机**（DE 第三方政策红线）
-- 可选「账号同步」（`--account`，默认关闭）：只读地扫出游戏自己写进内存的登录票据，向 DE 官方 Companion 端点要一份你自己的账号快照，用来标注奖励「已拥有／已精通」。票据不落盘、不进日志；细节与风险见 [`docs/account-sync.md`](docs/account-sync.md)
+- 可选「账号同步」（`--account`，默认关闭）：只读地扫出游戏自己写进内存的登录票据，向 DE 官方 Companion 端点要一份你自己的账号快照，用来标注奖励「已拥有／已精通」。票据不落盘、不进日志；首次启用要过[风险告知确认](docs/risk-agreement.md)，`--revoke-consent` 可撤回。细节见 [`docs/account-sync.md`](docs/account-sync.md)
 - 遵守 warframe.market API Rules：可识别 UA、本地缓存、限速、不镜像整站
 - 本项目是非官方粉丝作品，与 Digital Extremes 无关；Warframe 及相关名称是其商标
 - 价格来自玩家挂单，仅供参考；交易盈亏自负
