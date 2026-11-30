@@ -49,7 +49,7 @@ Vercel Hobby 的条款是「个人、非商业用途」。本项目**不收费�
 - 接口实测耗时：`/api/price` 0.43s、`/api/relics?slug=` 1.82s、`/api/riven/auctions` 0.42s —— 都远低于 10s 上限
 - `/api/health` 返回 `{"ok":true,"items":3893,"relics":772,"node":"v22.21.0"}`
 
-**没验证的**：Vercel 真实构建（需要你的账号授权，我这边点不了）。第一次部署如果红了，按下面排错表对号入座。
+**已实测（2026-11-30）**：<https://voidlens.vercel.app> —— 首次构建 35s Ready，health 返回 items 3893 / relics 772，五个页面 200。踩到并修掉的两个坑见排错表前两行。
 
 ### 部署后自查
 
@@ -74,6 +74,8 @@ curl -s -o /dev/null -w "%{http_code}\n" $BASE/xyz     # 404 且是中文页
 | 接口 500，日志 `ENOENT ... data/wm-items.json` | 数据文件没进函数包 | 确认 `apps/web/next.config.ts` 里 `outputFileTracingIncludes` 没被删；重新部署 |
 | 接口 504 | 超过 10s | 本项目不该发生（实测 <2s）；若发生看 WM 是否抽风，可加缓存 |
 | 部署成功但页面无样式 | 极少见，静态资源 404 | Redeploy；仍不行检查是否有自定义 `assetPrefix` |
+| `Detected Next.js version: 7.0.2-canary.49` + `npm run now-build` + `Couldn't find a pages directory` | `apps/web/package.json` 里依赖写的是 `*`，Vercel 解析不出版本、退化成 Next 7 旧构建路径（`next build --lambdas`） | 把 `next`/`react`/`react-dom` 锁成精确版本（16.4.6 / 19.3.1），`npm install --package-lock-only` 后重推 |
+| 全站 302 跳到 `vercel.com/sso-api`，返回「Protected by Vercel Authentication」 | 新项目默认开启 Deployment Protection | Settings → Deployment Protection → 关掉 **Require Log In** → 弹窗里输入 `disable vercel authentication` 确认 |
 
 ## 方案二：VPS（等有机器再上，境内线路）
 

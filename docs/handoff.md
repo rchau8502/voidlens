@@ -2,7 +2,7 @@
 
 > 每次会话结束前更新「当前状态 / 下一步 / 已知坑」，并 commit。新设备先读这一页。
 
-最后更新：2026-11-28
+最后更新：2026-11-30
 
 ## 当前状态
 
@@ -11,6 +11,7 @@
 - **悬浮窗**：Windows Python 版已发 release `overlay-v0.1.2`（exe 约 31MB）；macOS Swift 版可本地构建（`apps/overlay/macos/`）。两边都只读屏幕，OCR + 本地匹配 + WM 价格。
 - **CI**：`.github/workflows/ci.yml`（Node 22 全量构建）、`overlay-windows.yml`（pytest + PyInstaller，tag `overlay-v*` 发 release）。
 - **仓库**：`rchau8502/voidlens`（private），默认分支 `main`。
+- **线上**：<https://voidlens.vercel.app> 已上线（Vercel Hobby，root dir `apps/web`，Project ID `prj_yhQEASOSydBbPTUbf2aLRsdF7Ks2`，团队 `richs-projects-646d2c36`）。health 返回 items 3893 / relics 772；五个页面 200、`/nope` 404；`/api/riven/auctions` 实测 77 样本。Deployment Protection 已关闭，否则全站 302 到 Vercel 登录。
 - **部署**：定位为**公益项目**（m00630，不收费/不接广告/不卖数据 → Hobby 非商业合规）。只上 Vercel（用户无服务器）；`apps/web/next.config.ts` 按 `process.env.VERCEL` 分流 standalone；`docs/deploy.md` 为 Vercel 主线 + 排错表 + 公益合规边界；`.github/workflows/uptime.yml` 每 30 分钟探活、失败开 issue（需仓库变量 `VOIDLENS_URL`）。
 
 ## 下一步（按优先级）
@@ -18,7 +19,7 @@
 1. **离线模式**：价格快照（每日从 WM 拉最低价/P25/中位/在线数 → GitHub Release JSON）+ 本地缓存 + 时效标签（<15min 实时 / <6h 近期 / >24h 灰显）；随后 PWA。
 2. 悬浮窗按 UI token 对齐（面板 94% 不透明、金线、金色价格）。
 3. 紫卡估价：50 个正面词条收进「常用/更多」。
-4. 部署：用户无服务器/虚拟机（m00591）→ **只上 Vercel**（Root Directory=`apps/web`，5 步见 `docs/deploy.md` 方案一）。配置已按 VERCEL 环境变量分流 standalone（`VERCEL=1 npm run build` 与本地构建都通过）；Hobby 免费版在 iad1（美国），国内 300–600ms，绑自有域名更稳；双线路（境内 VPS）的 Docker/nginx/一键脚本仍留在仓库，等以后有机器。**Vercel 真实构建未验证**（需用户账号授权）。
+4. ~~部署~~ **已完成（2026-11-30）**：<https://voidlens.vercel.app> 线上可用。Vercel Hobby、root dir `apps/web`、Git 已连 `main`（push 即部署，`Skip deployments when no changes` 开启，所以只改 docs 不会触发构建）。**坑**：`next`/`react` 写 `*` 会被 Vercel 误判为 Next 7 走 `now-build --lambdas` 旧路径而失败，已锁死 16.4.6/19.3.1；新项目默认开 Deployment Protection，关掉后才是公开站。
 5. Windows 实机验收 9 项（见 `docs/windows-overlay.md` 第 8 节）。
 6. 数据缺口：28 个 2026 新遗物（wpep 0.6.13 无数据）；蓝图中文化用 dict.zh 模板拼接。
 
