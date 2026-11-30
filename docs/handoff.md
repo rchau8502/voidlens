@@ -11,13 +11,14 @@
 - **悬浮窗**：Windows Python 版已发 release `overlay-v0.1.2`（exe 约 31MB）；macOS Swift 版可本地构建（`apps/overlay/macos/`）。两边都只读屏幕，OCR + 本地匹配 + WM 价格。
 - **CI**：`.github/workflows/ci.yml`（Node 22 全量构建）、`overlay-windows.yml`（pytest + PyInstaller，tag `overlay-v*` 发 release）。
 - **仓库**：`rchau8502/voidlens`（private），默认分支 `main`。
+- **部署**：`apps/web` 已开 `output: 'standalone'` + `outputFileTracingRoot`，`Dockerfile` / `docs/deploy.md` 就绪；临时 trycloudflare 隧道已失效，公网暂无地址。
 
 ## 下一步（按优先级）
 
 1. **离线模式**：价格快照（每日从 WM 拉最低价/P25/中位/在线数 → GitHub Release JSON）+ 本地缓存 + 时效标签（<15min 实时 / <6h 近期 / >24h 灰显）；随后 PWA。
 2. 悬浮窗按 UI token 对齐（面板 94% 不透明、金线、金色价格）。
 3. 紫卡估价：50 个正面词条收进「常用/更多」。
-4. 永久部署平台（Vercel / Cloudflare / 自有服务器）——需要用户选。
+4. 永久部署平台（Vercel / Cloudflare / 自有服务器）——**方案已备好，只差选哪家**：`docs/deploy.md` + `Dockerfile` + `.dockerignore`；standalone 产物已本机验证（`/` 200、`/relics` 200、`/api/relics` 772）。Dockerfile 未实测（本机无 Docker）。
 5. Windows 实机验收 9 项（见 `docs/windows-overlay.md` 第 8 节）。
 6. 数据缺口：28 个 2026 新遗物（wpep 0.6.13 无数据）；蓝图中文化用 dict.zh 模板拼接。
 
@@ -49,3 +50,9 @@ python3 codex-skills/scripts/dsh_sync.py --force   # 覆盖更新
 ```
 
 提交前跑 `node scripts/dev-sync.mjs --check`，全绿再 push。
+
+## 部署相关的坑（2026-11-30 补）
+
+- **standalone 不含静态资源**：`next build` 产出的 `.next/standalone` 里没有 `.next/static` 和 `public/`，自托管时要手动拷进去，否则页面无 CSS/JS（Vercel 不需要）。
+- **data 目录靠 tracing 进包**：`apps/web/data/*.json` 通过 `outputFileTracingIncludes: { '/api/**': ['./data/**'] }` 打进 standalone；新增数据文件必须改这里或确认已被引用。
+- **monorepo 必须设 tracing 根**：`outputFileTracingRoot` 指向仓库根，否则 standalone 只打进 `apps/web`，`@voidlens/core` 缺失。
