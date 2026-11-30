@@ -36,6 +36,10 @@ jobs:
 
       - run: npm ci --no-audit --no-fund
 
+      - name: 调试参数保护
+        if: inputs.limit != ''
+        run: echo "::warning::本次带 --limit，只会覆盖部分条目，因此不会提交（防止用部分快照覆盖全量）"
+
       - name: 抓取快照
         run: |
           node scripts/snapshot-prices.mjs \
@@ -47,7 +51,8 @@ jobs:
         run: node scripts/snapshot-changed.mjs || true
 
       - name: 提交并推送
-        if: steps.diff.outputs.changed == 'true' && inputs.dry_run != true
+        # limit 非空时快照是不完整的，绝不能覆盖仓库里的全量快照
+        if: steps.diff.outputs.changed == 'true' && inputs.dry_run != true && inputs.limit == ''
         run: |
           git config user.name "voidlens-bot"
           git config user.email "voidlens-bot@users.noreply.github.com"
@@ -61,5 +66,5 @@ jobs:
             echo "### 价格快照"
             echo ""
             echo "- 结果：${{ steps.diff.outputs.summary }}"
-            echo "- 已提交：${{ steps.diff.outputs.changed == 'true' && inputs.dry_run != true && '是' || '否' }}"
+            echo "- 已提交：${{ steps.diff.outputs.changed == 'true' && inputs.dry_run != true && inputs.limit == '' && '是' || '否' }}"
           } >> "$GITHUB_STEP_SUMMARY"
