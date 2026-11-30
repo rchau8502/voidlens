@@ -110,3 +110,12 @@ python3 codex-skills/scripts/dsh_sync.py --force   # 覆盖更新
 **自动日更**：`.github/workflows/snapshot.yml` 每天 19:17 UTC 跑全量（实测 12 分钟），`scripts/snapshot-changed.mjs` 判定有无实质变化（忽略 `generatedAt`），有变化才由 `voidlens-bot` 提交 → 触发 CI + Vercel 重新部署。带 `--limit` 的调试运行**禁止提交**（防止部分快照覆盖全量）；`dry_run` 可只跑不交。首次端到端演练：run 46509585156 → 提交 c5fe156 → 线上快照 `generatedAt` 同步更新。
 
 **遗留**：紫卡估价页未做离线缓存；快照不含全部 3,893 件；`sw.js` 改策略要升 `VERSION`。
+
+## 桌面版（Electron 壳，2026-11-30）
+
+`desktop/`（独立子包，不在 npm workspaces 里，避免 CI 拉 100MB electron）：`main.cjs` 托盘常驻 + 全局热键（`Ctrl/Cmd+Alt+V` 面板、`+M` 主窗）+ 无边框置顶速查面板（420×660、失焦隐藏、Esc 收起、顶部 26px 可拖动条）+ 窗口位置记忆 + 单实例；`preload.cjs` 只暴露 `platform/chrome/electron`；`contextIsolation`/`sandbox` 开、`nodeIntegration` 关、外链走系统浏览器、`will-navigate` 限定同源。
+
+试用：`npm run desktop:install` → `npm run desktop:start`；`npm --prefix desktop run dev` 指本地 3000；`--panel` 启动即开面板。CI 里只做 `node --check`（不装 electron）。实测 macOS：主窗与面板两个 CDP page 目标均正常渲染，面板触发 SW 注册。
+
+坑：本机 shell 有 `ELECTRON_RUN_AS_NODE=1`，会让 `electron` 退化成 node（`--version` 打出 Node 版本），启动要 `env -u ELECTRON_RUN_AS_NODE`。
+未做：electron-builder 打包/签名/公证、自动更新、面板里的 OCR 悬浮条（仍是 Python 那套）。
