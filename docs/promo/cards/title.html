@@ -1,0 +1,31 @@
+<!doctype html><html lang="zh-Hans"><head><meta charset="utf-8"><style>
+*{margin:0;box-sizing:border-box}
+body{width:1920px;height:1080px;background:#08090c;overflow:hidden;
+ font-family:"PingFang SC","Microsoft YaHei UI",system-ui,sans-serif;color:#f2f0ea}
+.wrap{position:absolute;inset:0;display:grid;place-items:center}
+.line{font-size:76px;font-weight:600;letter-spacing:.02em;white-space:nowrap}
+.line b{color:#e7b75f}
+.cursor{display:inline-block;width:4px;height:70px;background:#3dd6c4;vertical-align:-8px;margin-left:10px;opacity:0}
+.cursor.on{opacity:1}
+.brand{position:absolute;left:64px;top:56px;display:flex;align-items:center;gap:12px;color:#8f9aa8;font-size:16px;letter-spacing:.22em}
+.dot{width:10px;height:10px;border-radius:50%;background:#3dd6c4;box-shadow:0 0 18px #3dd6c4}
+.hint{position:absolute;bottom:64px;left:0;right:0;text-align:center;color:#5d6470;font-size:18px;letter-spacing:.12em}
+</style></head><body>
+<div class="brand"><span class="dot"></span>VOIDLENS</div>
+<div class="wrap"><div class="line" id="t"></div></div>
+<div class="hint">Warframe 中文助手 · 开源免费</div>
+<script>
+const text = '开核桃，四选一，只有 <b>5 秒</b>。';
+const el = document.getElementById('t');
+const cur = document.createElement('span'); cur.className='cursor on'; el.appendChild(cur);
+const plain = '开核桃，四选一，只有 5 秒。';
+let i = 0;
+(function tick(){
+  i++;
+  const shown = plain.slice(0, i);
+  el.innerHTML = shown.replace('5 秒', '<b>5 秒</b>');
+  el.appendChild(cur);
+  if (i < plain.length) setTimeout(tick, 78);
+  else { setTimeout(()=>{ cur.classList.remove('on'); }, 400); window.__done = true; }
+})();
+</script></body></html>

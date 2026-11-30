@@ -1,0 +1,36 @@
+<!doctype html><html lang="zh-Hans"><head><meta charset="utf-8"><style>
+*{margin:0;box-sizing:border-box}
+body{width:1280px;height:720px;overflow:hidden;background:#06070a;
+ font-family:"PingFang SC","Microsoft YaHei UI",system-ui,sans-serif;color:#f2f0ea;position:relative}
+.glow{position:absolute;width:900px;height:700px;right:-260px;top:-120px;border-radius:50%;
+ background:radial-gradient(circle,rgba(61,214,196,.16),rgba(61,214,196,0) 65%)}
+.wrap{position:relative;display:flex;height:100%}
+.left{width:600px;padding:60px 0 0 60px;display:flex;flex-direction:column}
+.brand{display:flex;align-items:center;gap:12px;color:#8f9aa8;font-size:15px;letter-spacing:.26em;margin-bottom:32px}
+.dot{width:9px;height:9px;border-radius:50%;background:#3dd6c4;box-shadow:0 0 16px #3dd6c4}
+h1{font-size:62px;line-height:1.16;font-weight:700}
+h1 em{font-style:normal;color:#e7b75f}
+.sub{margin-top:22px;font-size:23px;color:#b9c2cd;line-height:1.6}
+.chips{display:flex;gap:12px;margin-top:30px}
+.chip{border:1px solid #2b3944;border-radius:999px;padding:10px 18px;font-size:17px;color:#cfd6df;background:rgba(255,255,255,.02)}
+.chip b{color:#3dd6c4;font-weight:600}
+.foot{position:absolute;left:60px;bottom:42px;color:#6b7380;font-size:15px;letter-spacing:.06em}
+.right{position:absolute;right:-30px;top:64px;width:720px;height:600px}
+.card{border-radius:18px;overflow:hidden;border:1px solid #26333d;box-shadow:0 40px 90px rgba(0,0,0,.65);
+ -webkit-mask-image:linear-gradient(to right,rgba(0,0,0,0),#000 20%);mask-image:linear-gradient(to right,rgba(0,0,0,0),#000 20%)}
+.card img{display:block;width:100%}
+.badge{position:absolute;left:14px;bottom:14px;background:#0d1418;border:1px solid #3dd6c4;color:#3dd6c4;
+ border-radius:999px;padding:8px 16px;font-size:14px;letter-spacing:.06em;z-index:2}
+</style></head><body>
+<div class="glow"></div>
+<div class="wrap">
+  <div class="left">
+    <div class="brand"><span class="dot"></span>VOIDLENS · 虚空透镜</div>
+    <h1>开核桃<br><em>5 秒</em>给出答案</h1>
+    <div class="sub">中文查价 · 期望白金 · 紫卡估价<br>Warframe 中文助手，开源免费</div>
+    <div class="chips"><div class="chip"><b>772</b> 遗物</div><div class="chip"><b>3,893</b> 物品</div><div class="chip"><b>0</b> 注入</div></div>
+  </div>
+  <div class="right"><div class="card"><div class="badge">真实界面</div><img src="cover-shot.png"></div></div>
+</div>
+<div class="foot">voidlens.vercel.app · github.com/rchau8502/voidlens</div>
+</body></html>
