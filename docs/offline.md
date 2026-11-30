@@ -59,7 +59,7 @@ node scripts/snapshot-prices.mjs --out /tmp/s.json --gap 200
 
 ## 自动日更（GitHub Actions）
 
-`.github/workflows/snapshot.yml`：每天 `19:17 UTC`（北京次日 03:17）跑 `node scripts/snapshot-prices.mjs --gap 320`（全量实测约 12 分钟，`timeout-minutes: 40`），再用 `scripts/snapshot-changed.mjs` 判断是否「有实质变化」——比较时忽略 `generatedAt` 与 `count`，所以只是抓取时间不同不会污染历史。
+`.github/workflows/snapshot.yml`：每天 `19:17 UTC`（北京次日 03:17）跑 `node scripts/snapshot-prices.mjs --gap 320`（全量约 25 分钟，`timeout-minutes: 60`），再用 `scripts/snapshot-changed.mjs` 判断是否「有实质变化」——比较时忽略 `generatedAt` 与 `count`，所以只是抓取时间不同不会污染历史。
 
 - 有变化 → 机器人（`voidlens-bot`）提交 `apps/web/data/price-snapshot.json` 并推送；推送同时触发 CI 与 Vercel 重新部署，线上快照随之更新。
 - 无变化 → 不提交、不重新部署，保持仓库安静。
@@ -69,7 +69,7 @@ node scripts/snapshot-prices.mjs --out /tmp/s.json --gap 200
 
 ## 已知限制
 
-- 快照只覆盖 1,009 个常查物品（遗物奖励 ∪ Prime 部件/套装 ∪ 赋能）；其余物品联网才有价。
+- 快照覆盖 2,394 个常用物品（遗物奖励 ∪ Prime ∪ 全部 MOD ∪ 赋能），未覆盖的多为皮肤/场景/鱼等低频物品；其余物品联网才有价。
 - 日更任务依赖 `scripts/snapshot-prices.mjs` 与 WM 的可用性；连续 429 会退避重试，失败则本次红色，下次照常。
 - 紫卡估价页（`/riven/price`）暂未做离线缓存——拍卖数据变化快，缓存意义小；断网时该页会提示请求失败。
 - Service Worker 首装需要一次联网访问；`next dev` 下不注册。

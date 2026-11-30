@@ -20,6 +20,7 @@ const OUT_ARG = arg('out', 'apps/web/data/price-snapshot.json')
 const OUT = OUT_ARG.startsWith('/') ? OUT_ARG : join(ROOT, OUT_ARG)
 const LIMIT = Number(arg('limit', '0')) || 0
 const GAP_MS = Number(arg('gap', '320'))
+const SET = arg('set', 'expanded')
 const BASE = 'https://api.warframe.market/v2'
 const UA = 'voidlens/0.1 (+https://github.com/rchau8502/voidlens)'
 const HOUR = 60 * 60 * 1000
@@ -80,10 +81,12 @@ function buildSlugList() {
   const items = JSON.parse(readFileSync(join(ROOT, 'apps/web/data/wm-items.json'), 'utf8')).items ?? []
   const relics = JSON.parse(readFileSync(join(ROOT, 'apps/web/data/relics.json'), 'utf8')).relics ?? []
   const slugs = new Set()
+  const EXPANDED_TAGS = ['prime', 'set', 'arcane_enhancement', 'mod', 'riven_mod']
   for (const item of items) {
     if (!item.slug) continue
     const tags = item.tags ?? []
-    if (tags.includes('prime') || tags.includes('set') || tags.includes('arcane_enhancement')) slugs.add(item.slug)
+    const wanted = SET === 'expanded' ? EXPANDED_TAGS : ['prime', 'set', 'arcane_enhancement']
+    if (tags.some((tag) => wanted.includes(tag))) slugs.add(item.slug)
   }
   for (const relic of relics) {
     for (const reward of relic.rewards ?? []) if (reward.slug) slugs.add(reward.slug)
@@ -93,7 +96,8 @@ function buildSlugList() {
 
 const slugs = buildSlugList()
 const targets = LIMIT > 0 ? slugs.slice(0, LIMIT) : slugs
-console.error(`slug 总数 ${slugs.length}，本次抓取 ${targets.length}（间隔 ${GAP_MS}ms）`)
+console.error(`[${SET}] slug 总数 ${slugs.length}，本次抓取 ${targets.length}（间隔 ${GAP_MS}ms）`)
+console.error(`预计耗时约 ${Math.round((targets.length * (GAP_MS + 260)) / 60000)} 分钟`)
 
 const prices = {}
 if (args.includes('--resume') && existsSync(OUT)) {
