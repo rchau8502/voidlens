@@ -9,6 +9,11 @@
 
 票据只在本进程内存里存在，不落盘、不写日志；异常信息也会先脱敏。
 本模块是纯解析层（不依赖 Windows），进程读取在 ``warframe_memory.py``。
+
+另有**零凭证模式**（``--account-local``）：游戏内存里本来就躺着一份库存 JSON
+（Overwolf GEP / FrameForge 用的就是它），直接找 ``"Suits":`` 等锚点、做括号配平后
+解析，全程不发任何网络请求、不碰登录票据。代价是这份 JSON 的位置和格式随版本变，
+所以两种模式并存：凭证模式稳、零凭证模式干净。
 """
 
 from __future__ import annotations
@@ -38,6 +43,11 @@ MISC_KEYS = ("MiscItems",)
 
 # 制作中/已领取的配方，也算「有这个物品的痕迹」。
 RECIPE_KEYS = ("Recipes", "PendingRecipes")
+
+# 库存 JSON 在内存里的锚点：任取其一都能定位到外层对象。
+BLOB_ANCHORS = (b'"Suits":', b'"LastInventorySync":', b'"RegularCredits":')
+BLOB_REQUIRED = ("Suits", "MiscItems", "XPInfo")
+MAX_BLOB_BYTES = 8 * 1024 * 1024
 
 ACCOUNT_ID_RE = re.compile(r"[0-9a-fA-F]{24}")
 NONCE_RE = re.compile(r"[0-9]{1,20}")
@@ -193,6 +203,72 @@ BADGE = {"mastered": "已精通", "owned": "已拥有", "missing": "未拥有", 
 
 def badge_text(state: str) -> str:
     return BADGE.get(state, "")
+
+
+def _object_start(buf: bytes, anchor: int) -> int | None:
+    """从锚点往前找外层对象的 '{'；途中撞见 '}' 说明锚点属于上一个对象，放弃。"""
+    i = anchor
+    while i >= 0:
+        ch = buf[i]
+        if ch == 0x7B:  # {
+            return i
+        if ch == 0x7D:  # }
+            return None
+        i -= 1
+    return None
+
+
+def _object_end(buf: bytes, start: int) -> int | None:
+    """括号配平（跳过字符串里的花括号和转义），返回对象结束后的下标。"""
+    depth = 0
+    in_string = False
+    escaped = False
+    limit = min(len(buf), start + MAX_BLOB_BYTES)
+    for i in range(start, limit):
+        ch = buf[i]
+        if in_string:
+            if escaped:
+                escaped = False
+            elif ch == 0x5C:  # backslash
+                escaped = True
+            elif ch == 0x22:  # quote
+                in_string = False
+            continue
+        if ch == 0x22:
+            in_string = True
+        elif ch == 0x7B:
+            depth += 1
+        elif ch == 0x7D:
+            depth -= 1
+            if depth == 0:
+                return i + 1
+    return None
+
+
+def extract_inventory_blob(buffer: bytes, *, max_candidates: int = 64) -> dict | None:
+    """在一段内存里找库存 JSON 并解析；找不到或解析失败返回 None（不抛）。"""
+    import json
+
+    if not buffer:
+        return None
+    for anchor in BLOB_ANCHORS:
+        idx = buffer.find(anchor)
+        tried = 0
+        while idx != -1 and tried < max_candidates:
+            tried += 1
+            start = _object_start(buffer, idx)
+            if start is not None:
+                end = _object_end(buffer, start)
+                if end is not None:
+                    slice_ = buffer[start:end]
+                    try:
+                        payload = json.loads(slice_.decode("utf-8"))
+                    except (UnicodeDecodeError, ValueError):
+                        payload = None
+                    if isinstance(payload, dict) and sum(k in payload for k in BLOB_REQUIRED) >= 2:
+                        return payload
+            idx = buffer.find(anchor, idx + 1)
+    return None
 
 
 def redact(text: str) -> str:

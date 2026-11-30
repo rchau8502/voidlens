@@ -6,6 +6,7 @@
     VoidLensOverlay.exe --debug    额外打印 OCR 原始行，便于排查识别问题
     VoidLensOverlay.exe --account  启动时同步账号（读游戏进程里的登录票据 → 官方快照），
                                    奖励面板会标「已精通 / 已拥有 / 未拥有」
+    VoidLensOverlay.exe --account-local  零凭证模式：只解析内存里的库存 JSON，不发任何请求
     VoidLensOverlay.exe --account-probe  只诊断能不能找到票据，不请求账号端点
     VoidLensOverlay.exe --accept-risk    不开窗，直接记录「已阅读并同意风险告知」（脚本/批量部署用）
     VoidLensOverlay.exe --revoke-consent 删除本机的同意记录，账号同步立刻失效
@@ -74,8 +75,9 @@ class App:
         except RuntimeError as exc:  # 热键被占用等
             self.hotkey_error = str(exc)
 
+        self.account_local = bool(getattr(args, "account_local", False))
         self.account_thread: threading.Thread | None = None
-        if getattr(args, "account", False):
+        if getattr(args, "account", False) or self.account_local:
             self.account_thread = threading.Thread(target=self._account_loop, name="account-sync", daemon=True)
             self.account_thread.start()
 
@@ -93,7 +95,10 @@ class App:
 
         while not self._closing:
             try:
-                ownership = warframe_memory.sync()
+                if self.account_local:
+                    ownership = warframe_memory.sync_local()
+                else:
+                    ownership = warframe_memory.sync()
                 self.ownership = ownership
                 self.account_error = None
                 mastered = sum(
@@ -101,7 +106,8 @@ class App:
                     for ref in ownership.owned
                     if account.mastery_state(ownership, ref) == "mastered"
                 )
-                self.overlay.set_status(f"账号已同步 · {len(ownership)} 件 · 已精通 {mastered}", tone="ok")
+                mode = "本地解析" if self.account_local else "官方快照"
+                self.overlay.set_status(f"账号已就绪（{mode}）· {len(ownership)} 件 · 已精通 {mastered}", tone="ok")
                 self.overlay.set_message("")
             except (account.AccountSyncError, account.AccountSyncUnavailable) as exc:
                 self.account_error = str(exc)
@@ -259,6 +265,11 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--items", default=None, help="自定义 items.json 路径")
     parser.add_argument("--log-path", default=None, help="自定义 EE.log 路径")
     parser.add_argument("--account", action="store_true", help="同步账号，给奖励标「已拥有/已精通」")
+    parser.add_argument(
+        "--account-local",
+        action="store_true",
+        help="零凭证模式：只读内存里的库存 JSON，不发任何网络请求",
+    )
     parser.add_argument("--account-probe", action="store_true", help="只诊断能否找到登录票据，不请求账号端点")
     parser.add_argument("--accept-risk", action="store_true", help="记录已同意风险告知（不开窗）")
     parser.add_argument("--revoke-consent", action="store_true", help="删除本机同意记录")
@@ -367,7 +378,7 @@ def main(argv: list[str] | None = None) -> int:
         removed = consent.revoke()
         print("已删除本机的同意记录，账号同步失效。" if removed else "本机没有同意记录。", flush=True)
         return 0
-    if getattr(args, "account", False) and not _ensure_consent(args):
+    if (getattr(args, "account", False) or getattr(args, "account_local", False)) and not _ensure_consent(args):
         return 3
     if getattr(args, "account_probe", False):
         from . import warframe_memory

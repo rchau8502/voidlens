@@ -18,24 +18,26 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
-AGREEMENT_VERSION = "1.0"
+AGREEMENT_VERSION = "1.1"
 
 AGREEMENT_TEXT = """\
-VoidLens 使用风险告知（v1.0）
+VoidLens 使用风险告知（v1.1）
 
 一、这个工具做什么
 1. 只读屏幕：识别开核桃界面的四个奖励，匹配中文名与价格。
 2. 只读日志：可选跟随 EE.log 自动触发识别。
-3. 只读内存：仅在你主动加 --account 时，以 PROCESS_VM_READ 权限扫描游戏进程，
+3. 只读内存：仅在你主动加 --account 时，以 PROCESS_VM_READ 权限扫描游戏进程；
    找游戏自己写进内存的登录票据（accountId + nonce），再请求 DE 官方 Companion
    账号端点获取你自己的库存快照。
+4. 零凭证模式（--account-local）：同样只读内存，但直接解析内存里已有的库存 JSON，
+   不读登录票据、不发任何网络请求。
 
 二、这个工具绝不做什么
 1. 不写游戏内存、不分配远程内存、不注入 DLL、不建立远程线程、不加系统钩子。
 2. 不模拟键鼠、不自动点击、不做宏、不自动执行游戏内动作、不挂机。
 3. 不修改游戏文件、不拦截或篡改游戏网络流量、不绕过任何反作弊或校验。
 4. 不把登录票据写入磁盘或日志；不向 DE 以外的服务器上传任何账号数据。
-5. 不读出你的密码、邮箱或支付信息。
+5. 不读出你的密码、邮箱或支付信息；零凭证模式不向 DE 发送任何请求。
 
 三、风险，如实说
 1. DE 不禁止「只读的第三方辅助」，但也不为任何第三方工具背书；

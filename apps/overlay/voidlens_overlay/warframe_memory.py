@@ -20,10 +20,12 @@ import urllib.request
 from dataclasses import dataclass
 
 from .account import (
+    BLOB_ANCHORS,
     AccountSyncError,
     AccountSyncUnavailable,
     AuthTuple,
     Ownership,
+    extract_inventory_blob,
     parse_inventory,
     redact,
     scan_auth_tuple,
@@ -113,13 +115,15 @@ class Probe:
     regions: int = 0
     bytes_read: int = 0
     found: bool = False
+    subject: str = "登录票据"
 
     def describe(self) -> str:
         if not self.pid:
             return "没找到 Warframe 进程（游戏要开着，并且已经登录进游戏）"
+        mb = self.bytes_read // 1024 // 1024
         if not self.found:
-            return f"扫了 {self.regions} 个内存区 / {self.bytes_read // 1024 // 1024}MB，没找到登录票据"
-        return f"找到登录票据（扫了 {self.regions} 个内存区 / {self.bytes_read // 1024 // 1024}MB）"
+            return f"扫了 {self.regions} 个内存区 / {mb}MB，没找到{self.subject}"
+        return f"找到{self.subject}（扫了 {self.regions} 个内存区 / {mb}MB）"
 
 
 def _open_game(pid: int):
@@ -128,6 +132,50 @@ def _open_game(pid: int):
     if not handle:
         raise AccountSyncError("打不开游戏进程（权限不足或进程已退出）")
     return handle
+
+
+def _iter_regions(handle, kernel32):
+    """遍历可读的已提交内存区，产出 (base, size)。"""
+    mbi = _MEMORY_BASIC_INFORMATION()
+    address = 0
+    while True:
+        written = kernel32.VirtualQueryEx(
+            handle, ctypes.c_void_p(address), ctypes.byref(mbi), ctypes.sizeof(mbi)
+        )
+        if not written:
+            return
+        base = int(mbi.BaseAddress or 0)
+        size = int(mbi.RegionSize or 0)
+        address = base + max(size, 0x1000)
+        if mbi.State != MEM_COMMIT or not size:
+            continue
+        if mbi.Protect & PAGE_NOACCESS or mbi.Protect & PAGE_GUARD:
+            continue
+        if not mbi.Protect & READABLE:
+            continue
+        yield base, size
+
+
+def _read_region_chunks(handle, kernel32, base, size, probe):
+    """按块读一个内存区，产出 (chunk, chunk 在进程里的起始地址, 已读总量)。"""
+    limit = min(size, MAX_REGION)
+    offset = 0
+    carry = b""
+    while offset < limit and probe.bytes_read < MAX_TOTAL:
+        want = min(CHUNK, limit - offset)
+        buf = ctypes.create_string_buffer(want)
+        read = ctypes.c_size_t(0)
+        ok = kernel32.ReadProcessMemory(
+            handle, ctypes.c_void_p(base + offset), buf, want, ctypes.byref(read)
+        )
+        n = int(read.value)
+        if not ok or not n:
+            return
+        chunk = buf.raw[:n]
+        probe.bytes_read += n
+        yield carry + chunk, base + offset - len(carry), carry
+        carry = (carry + chunk)[-OVERLAP:]
+        offset += n
 
 
 def scan_game_for_auth(pid: int | None = None) -> tuple[AuthTuple | None, Probe]:
@@ -140,49 +188,69 @@ def scan_game_for_auth(pid: int | None = None) -> tuple[AuthTuple | None, Probe]
 
     kernel32 = _kernel32()
     handle = _open_game(pid)
-    mbi = _MEMORY_BASIC_INFORMATION()
-    address = 0
-    total = 0
     try:
-        while total < MAX_TOTAL:
-            written = kernel32.VirtualQueryEx(handle, ctypes.c_void_p(address), ctypes.byref(mbi), ctypes.sizeof(mbi))
-            if not written:
-                break
-            base = int(mbi.BaseAddress or 0)
-            size = int(mbi.RegionSize or 0)
-            address = base + max(size, 0x1000)
-            if mbi.State != MEM_COMMIT or not size:
-                continue
-            if mbi.Protect & PAGE_NOACCESS or mbi.Protect & PAGE_GUARD:
-                continue
-            if not mbi.Protect & READABLE:
-                continue
+        for base, size in _iter_regions(handle, kernel32):
             probe.regions += 1
-            limit = min(size, MAX_REGION)
-            offset = 0
-            carry = b""
-            while offset < limit and total < MAX_TOTAL:
-                want = min(CHUNK, limit - offset)
-                buf = ctypes.create_string_buffer(want)
-                read = ctypes.c_size_t(0)
-                ok = kernel32.ReadProcessMemory(
-                    handle, ctypes.c_void_p(base + offset), buf, want, ctypes.byref(read)
-                )
-                n = int(read.value)
-                if not ok or not n:
-                    break
-                chunk = buf.raw[:n]
-                total += n
-                probe.bytes_read = total
-                found = scan_auth_tuple(carry + chunk)
+            for data, _abs, _carry in _read_region_chunks(handle, kernel32, base, size, probe):
+                found = scan_auth_tuple(data)
                 if found:
                     probe.found = True
                     return found, probe
-                carry = chunk[-OVERLAP:]
-                offset += n
     finally:
         kernel32.CloseHandle(handle)
     return None, probe
+
+
+def _read_window(kernel32, handle, center: int, span: int = 3_000_000) -> bytes:
+    start = max(0, center - 250_000)
+    buf = ctypes.create_string_buffer(span)
+    read = ctypes.c_size_t(0)
+    kernel32.ReadProcessMemory(handle, ctypes.c_void_p(start), buf, span, ctypes.byref(read))
+    return buf.raw[: int(read.value)]
+
+
+def scan_game_for_inventory(pid: int | None = None) -> tuple[dict | None, Probe]:
+    """零凭证模式：在内存里直接找库存 JSON（不发任何网络请求）。
+
+    先按块扫锚点；命中锚点后回读一块 3MB 窗口做括号配平解析。找不到就如实返回 None。
+    """
+    _require_windows()
+    pid = pid or find_warframe_pid()
+    probe = Probe(pid=pid, subject="库存数据")
+    if not pid:
+        return None, probe
+
+    kernel32 = _kernel32()
+    handle = _open_game(pid)
+    attempts = 0
+    try:
+        for base, size in _iter_regions(handle, kernel32):
+            probe.regions += 1
+            for data, abs_start, _carry in _read_region_chunks(handle, kernel32, base, size, probe):
+                for anchor in BLOB_ANCHORS:
+                    idx = data.find(anchor)
+                    if idx == -1:
+                        continue
+                    attempts += 1
+                    if attempts > 16:
+                        return None, probe
+                    payload = extract_inventory_blob(_read_window(kernel32, handle, abs_start + idx))
+                    if payload is not None:
+                        probe.found = True
+                        return payload, probe
+    finally:
+        kernel32.CloseHandle(handle)
+    return None, probe
+
+
+def sync_local() -> Ownership:
+    """零凭证模式：只读内存里的库存 JSON，不发任何网络请求。"""
+    payload, probe = scan_game_for_inventory()
+    if payload is None:
+        raise AccountSyncError(
+            redact(f"{probe.describe()}。浏览器/客户端版本更新后 JSON 布局可能变化，请按 docs/account-sync.md 排查。")
+        )
+    return parse_inventory(payload)
 
 
 def fetch_inventory(auth: AuthTuple, *, timeout: float = 25.0) -> dict:

@@ -10,7 +10,8 @@
 | --- | --- | --- |
 | 开核桃识别 | 屏幕像素（Windows OCR） | 开 |
 | 自动触发 | `EE.log`（游戏自己写的日志） | 可选 `--auto` |
-| 账号同步 | 游戏进程内的登录票据（`PROCESS_VM_READ`） | **默认关**，`--account` 才开 |
+| 账号同步（官方快照） | 游戏进程内的登录票据（`PROCESS_VM_READ`） | **默认关**，`--account` 才开 |
+| 账号同步（零凭证） | 游戏进程内已有的库存 JSON（`PROCESS_VM_READ`） | **默认关**，`--account-local` 才开；**不发任何请求** |
 
 账号同步的链路就三步：只读扫内存拿到游戏自己写入的 `accountId + nonce` → 请求 DE 官方
 Companion 账号端点 `api.warframe.com/api/inventory.php` → 解析库存快照，给奖励标
@@ -53,7 +54,8 @@ Companion 账号端点 `api.warframe.com/api/inventory.php` → 解析库存快�
   `AGREEMENT_TEXT`，文本一改（哪怕加一句话）旧同意自动失效并重新询问。
 - 撤回：`VoidLensOverlay.exe --revoke-consent`，记录删除、账号同步立即失效。
 - 无图形界面/批量部署：`--accept-risk` 直接记录同意（不会静默跳过）。
-- 不想碰游戏进程：不加 `--account` 即可，识别与价格功能完全不受影响。
+- 不想碰游戏进程：不加 `--account` / `--account-local` 即可，识别与价格功能完全不受影响。
+- 想碰但不想联网：用 `--account-local`，它只读内存里的库存 JSON，出站请求为 0。
 
 ## 六、我们还能怎么把风险再压低（接下来可做）
 

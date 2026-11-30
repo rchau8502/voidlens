@@ -101,3 +101,43 @@ def test_redact_hides_credentials():
 def test_parse_inventory_rejects_non_object():
     with pytest.raises(account.AccountSyncError):
         account.parse_inventory([])  # type: ignore[arg-type]
+
+
+BLOB = (
+    b'{"Suits": [{"ItemType": "/Lotus/Powersuits/Trinity/TrinityPrime", "XP": 900000}],'
+    b' "MiscItems": [{"ItemType": "/Lotus/Types/Items/MiscItems/OrokinCell", "ItemCount": 120}],'
+    b' "XPInfo": [], "note": "brace {inside} string with \\"quote\\""}'
+)
+
+
+def test_extract_blob_found_after_noise():
+    buffer = b"\x00" * 128 + b"random heap" + b"\x00" * 64 + BLOB + b"\x00" * 32
+    payload = account.extract_inventory_blob(buffer)
+    assert payload is not None
+    assert payload["Suits"][0]["XP"] == 900000
+    assert payload["note"] == 'brace {inside} string with "quote"'
+
+
+def test_extract_blob_skips_unrelated_object():
+    buffer = b'{"Other": 1}' + b"\x00" * 16 + BLOB
+    payload = account.extract_inventory_blob(buffer)
+    assert payload is not None and "Suits" in payload
+
+
+def test_extract_blob_truncated_returns_none():
+    assert account.extract_inventory_blob(BLOB[:-12]) is None
+
+
+def test_extract_blob_requires_known_keys():
+    assert account.extract_inventory_blob(b'{"Suits": [], "Unrelated": true}') is None
+
+
+def test_extract_blob_accepts_other_anchors():
+    blob = b'{"RegularCredits": 42, "Suits": [], "MiscItems": [], "XPInfo": []}'
+    assert account.extract_inventory_blob(blob) is not None
+    blob2 = b'{"LastInventorySync": "x", "Suits": [], "MiscItems": [], "XPInfo": []}'
+    assert account.extract_inventory_blob(blob2) is not None
+
+
+def test_extract_blob_empty_buffer():
+    assert account.extract_inventory_blob(b"") is None
