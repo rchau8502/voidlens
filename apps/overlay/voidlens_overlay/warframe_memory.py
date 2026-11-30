@@ -19,6 +19,7 @@ import urllib.parse
 import urllib.request
 from dataclasses import dataclass
 
+from . import settings
 from .account import (
     BLOB_ANCHORS,
     AccountSyncError,
@@ -78,6 +79,9 @@ class _PROCESSENTRY32W(ctypes.Structure):
 
 
 def _require_windows() -> None:
+    # 先看关闸：如果用户/DE 要求停掉内存读取，任何平台都立刻拒绝。
+    if not settings.memory_read_enabled():
+        raise AccountSyncUnavailable(f"内存读取已关闭：{settings.reason_disabled()}")
     if sys.platform != "win32":
         raise AccountSyncUnavailable("账号同步只在 Windows 上可用（需要读游戏进程内存）")
 

@@ -42,6 +42,17 @@
 经验阈值是启发式：Warframe 的 XP 曲线随类别不同，这里只用两条线近似，
 目的是排序「先拿哪张」，不是做精确的段位计算。
 
+## 一键关闸
+
+```bat
+VoidLensOverlay.exe --disable-memory-read   :: 立刻禁用，--account/--account-local 拒绝运行
+VoidLensOverlay.exe --memory-status        :: 查看当前状态
+VoidLensOverlay.exe --enable-memory-read   :: 重新允许（仍需同意风险告知）
+set VOIDLENS_NO_MEMORY=1                   :: 环境变量优先级最高，适合网吧/共享机器
+```
+
+关掉之后不是「提示后照跑」，而是 `warframe_memory` 在入口就抛错、进程根本不打开。
+
 ## 隐私与风险，说明白
 
 - 读的是**你自己的**游戏进程内存，只读；不修改游戏、不模拟输入、不自动化。

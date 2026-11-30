@@ -1,0 +1,38 @@
+=== Digital Extremes support ticket — copy/paste ready ===
+
+CATEGORY:    Warframe > Technical > Third-Party Software / Policy
+SUBJECT:     Third-party companion tool (read-only, open source) — request for guidance
+
+BODY:
+
+Hello,
+
+I maintain VoidLens (https://github.com/rchau8502/voidlens), a free, open-source,
+non-commercial companion web app for Chinese-speaking Tenno. It shows warframe.market
+prices in Chinese and plans Void Fissure rewards. I would like guidance on two optional
+desktop features, and I will follow whatever answer you give.
+
+What it does:
+- Reads the screen (Windows OCR) to identify the four reward cards while a relic is
+  being opened. No game input is sent.
+- Optionally reads the game process memory with PROCESS_VM_READ only, to show whether
+  the player already owns or has mastered a reward. This is off by default and requires
+  the user to read and accept a local risk notice first.
+
+What it never does: it does not write to game memory, inject DLLs, hook APIs, simulate
+keyboard or mouse input, automate gameplay, modify game files, or intercept network
+traffic. Source code and the CI tests that enforce these limits are public.
+
+I understand the official position is "use at your own risk" and that you do not publish
+a list of approved software. I am not asking for an endorsement. I would like to know
+whether the optional memory-read feature crosses a line you would prefer we remove, so I
+can remove it before wider distribution. If the answer is that we should not ship it at
+all, I will disable it by default and document that decision.
+
+Thank you for your time.
+Rich Chau
+
+ATTACHMENTS (optional, all public):
+- https://github.com/rchau8502/voidlens
+- https://github.com/rchau8502/voidlens/blob/main/docs/risk-agreement.md
+- https://github.com/rchau8502/voidlens/blob/main/apps/overlay/tests/test_safety_guards.py

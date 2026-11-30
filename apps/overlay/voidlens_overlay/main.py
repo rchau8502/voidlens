@@ -273,6 +273,9 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--account-probe", action="store_true", help="只诊断能否找到登录票据，不请求账号端点")
     parser.add_argument("--accept-risk", action="store_true", help="记录已同意风险告知（不开窗）")
     parser.add_argument("--revoke-consent", action="store_true", help="删除本机同意记录")
+    parser.add_argument("--disable-memory-read", action="store_true", help="关闸：本机彻底禁用内存读取")
+    parser.add_argument("--enable-memory-read", action="store_true", help="重新允许内存读取")
+    parser.add_argument("--memory-status", action="store_true", help="打印内存读取当前是否允许")
     return parser.parse_args(argv)
 
 
@@ -372,12 +375,41 @@ def _ensure_consent(args: argparse.Namespace) -> bool:
 def main(argv: list[str] | None = None) -> int:
     enable_dpi_awareness()
     args = parse_args(argv)
+    if getattr(args, "memory_status", False):
+        from . import settings
+
+        allowed = settings.memory_read_enabled()
+        print(("允许" if allowed else "已禁用") + ("（" + settings.reason_disabled() + "）" if not allowed else ""), flush=True)
+        return 0
+    if getattr(args, "disable_memory_read", False):
+        from . import settings
+
+        settings.set_memory_read(False)
+        print("已关闭内存读取：--account / --account-local / --account-probe 将拒绝运行。", flush=True)
+        return 0
+    if getattr(args, "enable_memory_read", False):
+        from . import settings
+
+        settings.set_memory_read(True)
+        print("已重新允许内存读取（仍需同意风险告知）。", flush=True)
+        return 0
     if getattr(args, "revoke_consent", False):
         from . import consent
 
         removed = consent.revoke()
         print("已删除本机的同意记录，账号同步失效。" if removed else "本机没有同意记录。", flush=True)
         return 0
+    wants_memory = bool(
+        getattr(args, "account", False)
+        or getattr(args, "account_local", False)
+        or getattr(args, "account_probe", False)
+    )
+    if wants_memory:
+        from . import settings
+
+        if not settings.memory_read_enabled():
+            print(f"内存读取已关闭：{settings.reason_disabled()}。用 --enable-memory-read 重新允许。", file=sys.stderr)
+            return 4
     if (getattr(args, "account", False) or getattr(args, "account_local", False)) and not _ensure_consent(args):
         return 3
     if getattr(args, "account_probe", False):

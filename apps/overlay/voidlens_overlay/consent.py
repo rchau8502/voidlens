@@ -18,10 +18,10 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
-AGREEMENT_VERSION = "1.1"
+AGREEMENT_VERSION = "1.2"
 
 AGREEMENT_TEXT = """\
-VoidLens 使用风险告知（v1.1）
+VoidLens 使用风险告知（v1.2）
 
 一、这个工具做什么
 1. 只读屏幕：识别开核桃界面的四个奖励，匹配中文名与价格。
@@ -53,6 +53,9 @@ VoidLens 使用风险告知（v1.1）
 4. 你已年满 13 岁，或已获得监护人同意。
 
 五、同意与撤回
+任何时候都可以用 --disable-memory-read 彻底关掉内存读取（或设环境变量
+VOIDLENS_NO_MEMORY=1），关掉后相关参数直接拒绝运行，不是仅作提示。
+
 点「同意」即表示你读过以上内容并自行承担使用风险；
 记录只存在本机（版本号、时间、文本指纹）。随时可用 --revoke-consent 删除，
 删除后账号同步立即失效。不加 --account 时，本工具只读屏幕，不碰游戏进程。
