@@ -17,7 +17,9 @@
     "data:relics": "node tools/build-relics.mjs",
     "data:riven": "node tools/build-riven-zh.mjs",
     "data:snapshot": "node scripts/snapshot-prices.mjs",
-    "data:snapshot:check": "node scripts/snapshot-changed.mjs"
+    "data:snapshot:check": "node scripts/snapshot-changed.mjs",
+    "desktop:start": "npm --prefix desktop start",
+    "desktop:install": "npm --prefix desktop install"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",

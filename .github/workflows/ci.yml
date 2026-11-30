@@ -18,3 +18,5 @@ jobs:
       - run: npm run typecheck -w @voidlens/core
       - run: npm test
       - run: npm run build
+      - name: 语法检查桌面壳
+        run: node --check desktop/main.cjs && node --check desktop/preload.cjs

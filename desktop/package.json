@@ -1,0 +1,15 @@
+{
+  "name": "voidlens-desktop",
+  "version": "0.1.0",
+  "private": true,
+  "description": "VoidLens 桌面版：托盘 + 全局热键 + 悬浮速查面板",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "dev": "VOIDLENS_URL=http://localhost:3000 electron .",
+    "local": "VOIDLENS_LOCAL=1 electron ."
+  },
+  "devDependencies": {
+    "electron": "^45.5.0"
+  }
+}
