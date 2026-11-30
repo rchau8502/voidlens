@@ -51,3 +51,11 @@
 - 不要伪装 UA、不要冒充 Overwolf 客户端去读 GEP 数据——那会从「灰色」变成「违规」。
 - 不要在信里承诺「绝不封号」或要求豁免；DE 不会给，问了反而显得不懂政策。
 - 不要群发/刷论坛；一次工单 + 一次社区帖足够，重复打扰只会适得其反。
+
+## 提交记录
+
+| 日期 | 渠道 | 编号 | 状态 | 备注 |
+| --- | --- | --- | --- | --- |
+| 2026-11-30 | support.warframe.com | **#4423378** | open | 分类 Community / Marketing or Community Outreach，平台 PC；正文即 `docs/de-ticket.txt` 的 BODY 段，附件三个公开链接。 |
+
+回信到来后：若是「可以用/自行承担风险」→ 保留默认关闭 + 同意门，把回信原文存到 `docs/de-reply-<date>.md` 并在 README FAQ 引用；若是「请移除」→ 删 `--account` / `--account-local` / `warframe_memory.py`，保留 OCR 与网页功能，用 `--disable-memory-read` 做过渡，release notes 说明原因。
