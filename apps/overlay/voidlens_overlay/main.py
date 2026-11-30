@@ -52,6 +52,7 @@ class App:
             debug=args.debug,
         )
         self.overlay.set_status("待命：奖励界面按 " + args.hotkey.upper())
+        self._preflight_ocr()
 
         self.worker = threading.Thread(target=self._work_loop, name="ocr-worker", daemon=True)
         self.worker.start()
@@ -87,6 +88,17 @@ class App:
                     self._run_once()
                 except Exception as exc:  # noqa: BLE001 - 界面要看到错误
                     self.results.put(("error", f"识别失败：{exc}"))
+
+    def _preflight_ocr(self) -> None:
+        """启动自检：没中文 OCR 引擎就直接在浮窗上说清楚，而不是等出乱码。"""
+        tags = ocr_module.installed_language_tags()
+        if not tags:
+            self.overlay.set_status("⚠ 没找到系统 OCR 引擎，先装中文语言包", tone="warn")
+            self.overlay.set_message(ocr_module.ocr_language_hint())
+            return
+        if not ocr_module.chinese_engine_present(tags):
+            self.overlay.set_status("⚠ 缺中文 OCR 包，中文会识别成乱码", tone="warn")
+            self.overlay.set_message(ocr_module.ocr_chinese_missing_hint())
 
     def _run_once(self) -> None:
         started = time.monotonic()

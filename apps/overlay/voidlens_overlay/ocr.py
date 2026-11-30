@@ -98,8 +98,36 @@ def recognize(image: Image.Image) -> OcrResult:
     raise OcrUnavailable("no-language") from last_error
 
 
+def installed_language_tags() -> list[str]:
+    """系统可用的 OCR 语言标签；非 Windows 或 WinRT 不可用时返回空列表。"""
+    try:
+        from winsdk.windows.media.ocr import OcrEngine
+    except ImportError:  # pragma: no cover - 非 Windows
+        return []
+    try:
+        return [str(language.language_tag) for language in OcrEngine.available_recognizer_languages]
+    except Exception:  # pragma: no cover - WinRT 初始化失败
+        return []
+
+
+def chinese_engine_present(tags: list[str]) -> bool:
+    """判断语言列表里有没有中文 OCR 引擎（zh-Hans / zh-Hant / zh-CN 都算）。"""
+    for tag in tags:
+        normalized = tag.lower().replace("_", "-")
+        if normalized.startswith("zh"):
+            return True
+    return False
+
+
 def ocr_language_hint() -> str:
     return (
         "没有可用的 OCR 引擎。Windows 10/11 请安装中文语言包："
         "设置 → 时间和语言 → 语言 → 中文(简体) → 语言选项 → 安装「光学字符识别」。"
+    )
+
+
+def ocr_chinese_missing_hint() -> str:
+    return (
+        "系统里有 OCR 引擎，但缺中文包，读中文会出乱码。请安装："
+        "设置 → 时间和语言 → 语言 → 中文(简体) → 语言选项 → 安装「光学字符识别」，然后重启本程序。"
     )

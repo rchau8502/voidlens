@@ -20,7 +20,7 @@ python -m pip install -r requirements.txt
 python run_overlay.py               # 手动模式；--auto 读 EE.log，--debug 打印 OCR 行
 ```
 
-1. 首次启动自检：找中文 OCR 引擎（`zh-Hans`）。当前实现会回退 `zh-Hant` → `en-US`（英文引擎读中文会出乱码，见第 10 节第 3 条）；目标行为是缺包即报错并给安装指引。
+1. 首次启动自检（v0.1.3 起）：读 `OcrEngine.available_recognizer_languages`，没有中文引擎就在浮窗顶部**红字**标出「缺中文 OCR 包，中文会识别成乱码 / 没找到系统 OCR 引擎」，并给出装包路径；识别时仍按 `zh-Hans` → `zh-Hant` → `en-US` 回退（英文引擎读中文会出乱码）。自检只是提前把问题说清楚，不阻塞启动。
 2. 进游戏，画面设为「窗口化」或「无边框全屏」（独占全屏下悬浮窗不可见，见第 9 节）。
 3. 开核桃进入四选一奖励界面。
 4. 按热键（默认 `Ctrl+Alt+R`）或等日志自动触发（`--auto`，默认读 `%LOCALAPPDATA%\Warframe\EE.log`）；浮窗出现在右下角，列出四张卡。
