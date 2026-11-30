@@ -26,6 +26,18 @@
 - 录制工具（不进仓库）：Playwright 1.65.1 + chromium-1255，脚本在 `/tmp/promo/capture3.mjs`（c2/c3/c4 分别为查价/遗物/紫卡场景），字幕由脚本注入 fixed 层 + 渐变遮罩；`clips3/*.webm` VP9 源。
 - 编码坑：Playwright 自带 ffmpeg 只有 libvpx-vp9 + webm 容器，**没有 libx264**；用 `pip install imageio-ffmpeg` 拿到的 `/opt/anaconda3/lib/python3.13/site-packages/imageio_ffmpeg/binaries/ffmpeg-macos-aarch64-v7.1` 才是全量 ffmpeg（libx264/aac）。
 
+## 账号同步（2026-11-30 深夜开工，未在真机验证）
+
+- 用户拍板：走 **Windows 内存读取**（AlecaFrame 同级）。当前没有可用的 Windows 机器，所以只做了能在 macOS 验证的部分。
+- 关键做法（不是逆向整个背包结构）：游戏登录时会把 `?accountId=<24 hex>&nonce=<digits>` 写进内存；只读扫出这张票据，再请求 `https://api.warframe.com/api/inventory.php?accountId=…&nonce=…`（DE 官方 Companion 用的端点）拿完整账号快照（约 964KB）。比读结构稳，因为票据位置比结构稳定，数据也是权威的。
+- 代码：`apps/overlay/voidlens_overlay/account.py`（票据正则 `scan_auth_tuple`、`parse_inventory`、`mastery_state`、`badge_text`、`redact`）、`warframe_memory.py`（Toolhelp 找进程 + VirtualQueryEx 遍历可读区 + ReadProcessMemory 分块 + urllib 取快照，`probe_only()` 只诊断）、`main.py`（`--account` 后台每 10 分钟同步、`--account-probe` 诊断、奖励行前缀「已精通/已拥有/未拥有」）。
+- 口径：战甲/守护 90 万经验算满级，武器 45 万（启发式，只用于排序）。票据只存内存、不落盘、不进日志，异常先 `redact()`。
+- 测试：`apps/overlay/tests/test_account.py` 10 项（票据三种写法、坏票据拒绝、repr 脱敏、快照解析、三态判定、redact），overlay 全套 35 项通过。
+- 文档 `docs/account-sync.md`（流程、隐私、DE 政策边界、三步标定、排查表）；README / NOTICE / overlay README 已改口径为「不写游戏内存；可选账号同步」。
+- 版本 0.2.0，tag `overlay-v0.2.0`（CI 打包 exe）。
+
+**下一步（拿到 Windows 后按顺序）**：`--account-probe` 看能否找到票据 → `--account --debug` 看面板「账号已同步 · N 件」→ 对照游戏库存抽验 5 件 → 再补「套装缺件」与「紫卡清点」。
+
 ## 待做
 
 1. **上传视频**（需要账号登录）：B 站 / YouTube，物料见 `docs/promo/upload.md`。
