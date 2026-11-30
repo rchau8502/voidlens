@@ -107,7 +107,7 @@ python3 codex-skills/scripts/dsh_sync.py --force   # 覆盖更新
 - 实测（本地 production + Chromium）：断网重载有横幅；缓存物品出价 + 「缓存 · 刚刚」；未缓存物品明确报错；离线搜索命中；遗物详情离线可用。详见 `docs/offline.md`。
 - 顺带修：查价页示例词「Forma 蓝图 / 皇家拐刃 Prime 刀刃 / 高阶 持久力」都不在索引里（WM 已无 Forma），换成 Mesa / 战刃 Prime 刀刃 / 持久力 Prime / 绝路。
 
-**自动日更**：`.github/workflows/snapshot.yml` 每天 19:17 UTC 跑全量（实测 12 分钟），`scripts/snapshot-changed.mjs` 判定有无实质变化（忽略 `generatedAt`），有变化才由 `voidlens-bot` 提交 → 触发 CI + Vercel 重新部署。带 `--limit` 的调试运行**禁止提交**（防止部分快照覆盖全量）；`dry_run` 可只跑不交。首次端到端演练：run 46509585156 → 提交 c5fe156 → 线上快照 `generatedAt` 同步更新。
+**自动日更**：`.github/workflows/snapshot.yml` 每天 19:17 UTC 跑全量（实测 12 分钟），`scripts/snapshot-changed.mjs` 判定有无实质变化（忽略 `generatedAt`），有变化才由 `voidlens-bot` 提交 → 触发 CI + Vercel 重新部署。推送前会 `git fetch` + `merge -X ours origin/main` 再试（最多 3 次），避免别人同时推提交时非快进被拒（2026-11-30 真踩过，run 46512123105 抓取成功但 push 失败）。带 `--limit` 的调试运行**禁止提交**（防止部分快照覆盖全量）；`dry_run` 可只跑不交。首次端到端演练：run 46509585156 → 提交 c5fe156 → 线上快照 `generatedAt` 同步更新。
 
 **遗留**：紫卡估价页未做离线缓存；快照不含全部 3,893 件；`sw.js` 改策略要升 `VERSION`。
 
