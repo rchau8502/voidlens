@@ -1,0 +1,21 @@
+{
+  "name": "VoidLens · 虚空透镜",
+  "short_name": "VoidLens",
+  "description": "中文 Warframe 助手：查价、遗物规划、紫卡解析与估价。只读数据，不注入游戏。",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0a0c10",
+  "theme_color": "#0a0c10",
+  "lang": "zh-Hans",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "中文查价", "url": "/" },
+    { "name": "遗物规划", "url": "/relics" },
+    { "name": "紫卡估价", "url": "/riven/price" }
+  ]
+}

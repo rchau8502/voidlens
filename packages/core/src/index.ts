@@ -21,6 +21,16 @@ export type { WfmClientOptions } from './wfm/client'
 export { ItemIndex, normalizeName } from './data/index'
 export type { ItemIndexData } from './data/index'
 export { matchOcr, normalizeOcrText, similarity } from './ocr/match'
+export {
+  FRESHNESS_LABEL,
+  FRESHNESS_MS,
+  ageText,
+  findSnapshotEntry,
+  freshnessOf,
+  searchLocalItems,
+  snapshotStats,
+} from './offline'
+export type { Freshness, PriceSnapshot, SnapshotEntry } from './offline'
 export { RIVEN_DATA, describeRivenName } from './riven'
 export type { RivenAffixHit, RivenData, RivenParseResult, RivenStatDef } from './riven'
 export type { OcrConfidence, OcrMatch } from './ocr/match'

@@ -1,6 +1,8 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
+import { fetchJsonWithCache, prefetchSnapshot, relicCacheKey } from '../../lib/client-cache'
+import { DataFreshness } from '../ui/data-freshness'
 
 interface RelicListItem {
   slug: string
@@ -56,12 +58,14 @@ export default function RelicsPage() {
   const [refinement, setRefinement] = useState<'intact' | 'radiant'>('radiant')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const [source, setSource] = useState<'live' | 'cache'>('live')
+  const [asOf, setAsOf] = useState<number | null>(null)
 
   useEffect(() => {
-    fetch('/api/relics')
-      .then((response) => response.json())
-      .then((data: { relics: RelicListItem[] }) => {
-        setRelics(data.relics ?? [])
+    void prefetchSnapshot()
+    fetchJsonWithCache<{ relics: RelicListItem[] }>('/api/relics')
+      .then((result) => {
+        setRelics(result.data.relics ?? [])
         setLoaded(true)
       })
       .catch(() => {
@@ -96,10 +100,10 @@ export default function RelicsPage() {
     setError('')
     setLoading(true)
     try {
-      const response = await fetch(`/api/relics?slug=${encodeURIComponent(relic.slug)}`)
-      const data = (await response.json()) as RelicDetail & { error?: string }
-      if (!response.ok) throw new Error(data.error ?? '请求失败')
-      setDetail(data)
+      const result = await fetchJsonWithCache<RelicDetail & { error?: string }>(relicCacheKey(relic.slug))
+      setDetail(result.data)
+      setSource(result.source)
+      setAsOf(result.asOf)
     } catch (err) {
       setError(err instanceof Error ? err.message : '请求失败')
     } finally {
@@ -175,7 +179,10 @@ export default function RelicsPage() {
 
           {detail && valuation && (
             <div className="panel">
-              <h2>{detail.relic.zh}</h2>
+              <h2>
+                {detail.relic.zh}
+                {asOf !== null && <DataFreshness asOf={asOf} source={source} />}
+              </h2>
               <div className="en-name">
                 {detail.relic.en} · {detail.relic.eraZh}
               </div>

@@ -1,15 +1,38 @@
 import { NextResponse } from 'next/server'
-import { isActiveOrder, summarizeOrders } from '@voidlens/core'
-import { getIndex, getWfm } from '../../../lib/server-data'
+import { findSnapshotEntry, isActiveOrder, snapshotStats, summarizeOrders } from '@voidlens/core'
+import { getIndex, getPriceSnapshot, getWfm } from '../../../lib/server-data'
 
 export const dynamic = 'force-dynamic'
 
 export async function GET(request: Request) {
-  const slug = new URL(request.url).searchParams.get('slug') ?? ''
+  const url = new URL(request.url)
+  const slug = url.searchParams.get('slug') ?? ''
+  const forceSnapshot = url.searchParams.get('mode') === 'snapshot'
   if (!slug) return NextResponse.json({ error: 'missing slug' }, { status: 400 })
 
   const item = getIndex().bySlug(slug)
   if (!item) return NextResponse.json({ error: 'unknown item' }, { status: 404 })
+
+  const snapshot = getPriceSnapshot()
+  const offlineFallback = () => {
+    const entry = findSnapshotEntry(snapshot, slug)
+    const stats = snapshotStats(item, entry)
+    if (!stats) return null
+    return NextResponse.json({
+      item,
+      stats,
+      topSellers: [],
+      source: 'snapshot',
+      asOf: stats.updatedAt,
+      snapshotGeneratedAt: snapshot?.generatedAt ?? null,
+    })
+  }
+
+  if (forceSnapshot) {
+    const fallback = offlineFallback()
+    if (fallback) return fallback
+    return NextResponse.json({ error: '暂无该物品的离线快照', slug, source: 'snapshot' }, { status: 503 })
+  }
 
   try {
     const orders = await getWfm().getOrders(slug)
@@ -25,10 +48,18 @@ export async function GET(request: Request) {
         status: order.user.status,
         crossplay: order.user.crossplay,
       }))
-    return NextResponse.json({ item, stats, topSellers })
+    return NextResponse.json({ item, stats, topSellers, source: 'live', asOf: stats.updatedAt })
   } catch (error) {
+    const fallback = offlineFallback()
+    if (fallback) {
+      const response = await fallback
+      return response
+    }
     return NextResponse.json(
-      { error: 'warframe.market 请求失败', detail: error instanceof Error ? error.message : String(error) },
+      {
+        error: 'warframe.market 请求失败，且没有该物品的离线快照',
+        detail: error instanceof Error ? error.message : String(error),
+      },
       { status: 502 },
     )
   }

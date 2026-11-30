@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from 'next'
 import Link from 'next/link'
 import NavLinks from './ui/nav-links'
+import { OfflineBanner } from './ui/offline-banner'
+import { ServiceWorkerRegister } from './ui/sw-register'
 import './globals.css'
 
 export const metadata: Metadata = {
@@ -10,6 +12,12 @@ export const metadata: Metadata = {
   },
   description: '中文查价、遗物规划、紫卡解析与估价——为中文玩家做的 Warframe 交易助手。数据来自 warframe.market 与官方导出，只读、不注入游戏。',
   applicationName: 'VoidLens 虚空透镜',
+  manifest: '/manifest.webmanifest',
+  icons: {
+    icon: [{ url: '/icon.svg', type: 'image/svg+xml' }, { url: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' }],
+    apple: [{ url: '/icons/apple-touch-icon.png', sizes: '180x180' }],
+  },
+  appleWebApp: { capable: true, title: 'VoidLens', statusBarStyle: 'black-translucent' },
 }
 
 export const viewport: Viewport = {
@@ -30,6 +38,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="zh-Hans">
       <body>
+        <OfflineBanner />
+        <ServiceWorkerRegister />
         <div className="app-shell">
           <aside className="rail">
             <Link href="/" className="rail-brand" aria-label="VoidLens 首页">

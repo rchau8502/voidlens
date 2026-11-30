@@ -2,6 +2,9 @@
 
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
+import { searchLocalItems } from '@voidlens/core'
+import { fetchJsonWithCache, prefetchItems, prefetchSnapshot, priceCacheKey, readCachedItems, type OfflineItem } from '../lib/client-cache'
+import { DataFreshness } from './ui/data-freshness'
 
 interface ItemSummary {
   slug: string
@@ -21,6 +24,8 @@ interface PriceStats {
 interface PriceResponse {
   item: ItemSummary
   stats: PriceStats
+  source?: 'live' | 'snapshot'
+  asOf?: string
   topSellers: Array<{
     name: string
     platinum: number
@@ -51,7 +56,7 @@ const TAG_LABEL: Record<string, string> = {
   syndicate: '集团',
 }
 
-const EXAMPLES = ['Mesa Prime 一套', '皇家拐刃 Prime 刀刃', 'Forma 蓝图', '高阶 持久力']
+const EXAMPLES = ['Mesa Prime 一套', '战刃 Prime 刀刃', '持久力 Prime', '绝路 Prime 一套']
 
 export default function PricePage() {
   const [query, setQuery] = useState('')
@@ -62,6 +67,16 @@ export default function PricePage() {
   const [error, setError] = useState('')
   const [copied, setCopied] = useState(false)
   const [onlineOnly, setOnlineOnly] = useState(false)
+  const [source, setSource] = useState<'live' | 'cache' | 'snapshot'>('live')
+  const [asOf, setAsOf] = useState<number | null>(null)
+
+  const [offlineSearch, setOfflineSearch] = useState(false)
+
+  useEffect(() => {
+    // 顺手把每日快照与物品索引拉进本地，断网后仍能搜索与查价
+    void prefetchSnapshot()
+    void prefetchItems()
+  }, [])
 
   useEffect(() => {
     const q = query.trim()
@@ -72,10 +87,15 @@ export default function PricePage() {
     const timer = setTimeout(async () => {
       try {
         const response = await fetch(`/api/items?q=${encodeURIComponent(q)}`)
-        const data = (await response.json()) as { items: ItemSummary[] }
+        const data = (await response.json()) as { items: ItemSummary[]; offline?: boolean }
+        if (!response.ok || data.offline) throw new Error('offline')
         setResults(data.items ?? [])
+        setOfflineSearch(false)
       } catch {
-        setResults([])
+        const local = readCachedItems() ?? (await prefetchItems()) ?? []
+        const hits = searchLocalItems(local as OfflineItem[], q) as ItemSummary[]
+        setResults(hits)
+        setOfflineSearch(hits.length > 0)
       }
     }, 220)
     return () => clearTimeout(timer)
@@ -88,10 +108,10 @@ export default function PricePage() {
     setLoading(true)
     setCopied(false)
     try {
-      const response = await fetch(`/api/price?slug=${encodeURIComponent(item.slug)}`)
-      const data = (await response.json()) as PriceResponse & { error?: string }
-      if (!response.ok) throw new Error(data.error ?? '请求失败')
-      setPrice(data)
+      const result = await fetchJsonWithCache<PriceResponse & { error?: string }>(priceCacheKey(item.slug))
+      setPrice(result.data)
+      setSource(result.source === 'cache' ? 'cache' : (result.data.source ?? 'live'))
+      setAsOf(result.asOf)
     } catch (err) {
       setError(err instanceof Error ? err.message : '请求失败')
     } finally {
@@ -131,7 +151,7 @@ export default function PricePage() {
               void choose(results[0])
             }
           }}
-          placeholder="例如：Mesa Prime 一套 / Mesa Prime Set / 皇家拐刃 Prime 刀刃"
+          placeholder="例如：Mesa Prime 一套 / Mesa Prime Set / 绝路 Prime 一套"
           autoFocus
         />
       </div>
@@ -173,6 +193,12 @@ export default function PricePage() {
       </div>
       )}
 
+      {offlineSearch && (
+        <p className="hint" style={{ marginTop: -4 }}>
+          离线搜索：在本地缓存的 3,893 个物品名里找，价格来自上次同步。
+        </p>
+      )}
+
       {results.length > 0 && (
         <div className="results">
           {results.map((item) => (
@@ -196,8 +222,16 @@ export default function PricePage() {
 
       {price && !loading && (
         <div className="panel">
-          <h2>{price.item.zh}</h2>
+          <h2>
+            {price.item.zh}
+            {asOf !== null && <DataFreshness asOf={asOf} source={source} />}
+          </h2>
           <div className="en-name">{price.item.en}</div>
+          {source !== 'live' && (
+            <p className="hint" style={{ marginTop: 6 }}>
+              当前展示的是{source === 'snapshot' ? '每日快照' : '本地缓存'}，不含最新订单；联网后重新查询即可刷新。
+            </p>
+          )}
 
           <div className="metrics">
             <div className="metric">

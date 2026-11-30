@@ -19,3 +19,4 @@ __pycache__/
 # macOS overlay
 apps/overlay/macos/build/
 apps/overlay/macos/dist/
+*.tsbuildinfo

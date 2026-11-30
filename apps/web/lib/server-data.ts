@@ -2,6 +2,7 @@ import 'server-only'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { ItemIndex, WfmAuctionsClient, WfmClient } from '@voidlens/core'
+import type { PriceSnapshot } from '@voidlens/core'
 import type { ItemIndexData } from '@voidlens/core'
 
 export interface RelicRewardRecord {
@@ -36,6 +37,20 @@ let index: ItemIndex | null = null
 export function getIndex(): ItemIndex {
   if (!index) index = new ItemIndex(readJson<ItemIndexData>('wm-items.json'))
   return index
+}
+
+let priceSnapshot: PriceSnapshot | null | undefined
+
+/** 每日价格快照（scripts/snapshot-prices.mjs 生成）。缺文件时返回 null，接口再降级。 */
+export function getPriceSnapshot(): PriceSnapshot | null {
+  if (priceSnapshot === undefined) {
+    try {
+      priceSnapshot = readJson<PriceSnapshot>('price-snapshot.json')
+    } catch {
+      priceSnapshot = null
+    }
+  }
+  return priceSnapshot
 }
 
 let relicData: RelicData | null = null

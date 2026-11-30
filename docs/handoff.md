@@ -97,3 +97,14 @@ python3 codex-skills/scripts/dsh_sync.py --force   # 覆盖更新
 - **standalone 不含静态资源**：`next build` 产出的 `.next/standalone` 里没有 `.next/static` 和 `public/`，自托管时要手动拷进去，否则页面无 CSS/JS（Vercel 不需要）。
 - **data 目录靠 tracing 进包**：`apps/web/data/*.json` 通过 `outputFileTracingIncludes: { '/api/**': ['./data/**'] }` 打进 standalone；新增数据文件必须改这里或确认已被引用。
 - **monorepo 必须设 tracing 根**：`outputFileTracingRoot` 指向仓库根，否则 standalone 只打进 `apps/web`，`@voidlens/core` 缺失。
+
+## 离线模式（2026-11-30，已完成并验证）
+
+- 数据：`apps/web/data/price-snapshot.json`（1,009 个常查物品，173KB，`npm run data:snapshot` 生成，串行 320ms、429 退避、每 25 条落检查点、`--resume` 续跑）。
+- 服务端：`/api/price` 失败自动回退快照（`source: "snapshot"`，`?mode=snapshot` 强制）；`/api/offline/snapshot` 静态输出全量快照；`/api/items?all=1` 输出精简物品索引。
+- 客户端：`lib/client-cache.ts`（网络优先 + localStorage 回退 + `x-vl-from-cache` 识别重放）；`app/ui/data-freshness.tsx`（15min 实时 / 6h 近期 / 24h 当天 / 更久灰显）；离线时 `/` 用本地索引搜索（`searchLocalItems`）。
+- PWA：`manifest.webmanifest` + `sw.js`（vl-v2）+ `public/icons/*`；`next dev` 不注册 SW。
+- 实测（本地 production + Chromium）：断网重载有横幅；缓存物品出价 + 「缓存 · 刚刚」；未缓存物品明确报错；离线搜索命中；遗物详情离线可用。详见 `docs/offline.md`。
+- 顺带修：查价页示例词「Forma 蓝图 / 皇家拐刃 Prime 刀刃 / 高阶 持久力」都不在索引里（WM 已无 Forma），换成 Mesa / 战刃 Prime 刀刃 / 持久力 Prime / 绝路。
+
+**遗留**：紫卡估价页未做离线缓存；快照不含全部 3,893 件；`sw.js` 改策略要升 `VERSION`。

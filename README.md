@@ -18,13 +18,14 @@ AlecaFrame 功能很强，但界面和开核桃识别都卡在英文客户端。
 - **遗物规划**：772 个遗物、每次开核桃的 6 组奖励全部中文显示；按完整 / 光辉精炼算期望白金（Σ 概率 × 在售中位价），标出最值奖励
 - **紫卡词条解析**：粘贴拉丁名，还原中文词条顺序，按武器类别消歧
 - **紫卡估价**：选武器 + 词条，查 warframe.market 紫卡拍卖一口价，给出最低 / P25 / 中位与异常单标注
+- **离线可用**：断网也能查——每日价格快照（约 1,000 个常查物品）+ 浏览器缓存，角标标清「缓存 · X 分钟前」；可装成桌面应用（PWA）。见 [`docs/offline.md`](docs/offline.md)
 - **Windows 悬浮窗（实验版）**：开核桃奖励界面按 `Ctrl+Alt+R`，自动 OCR 出四件奖励的中文名与价格，置顶显示
 
 数据全部只读：不注入游戏、不自动点击、不代下单。悬浮窗可选「账号同步」，读游戏进程里的登录票据换取官方快照，判断奖励是否已拥有／已精通——默认关闭。
 
 ## 快速开始
 
-**网页版**：直接开 <https://voidlens.vercel.app>，不用装任何东西。
+**网页版**：直接开 <https://voidlens.vercel.app>，不用装任何东西。想装成桌面图标：Chrome / Edge 地址栏右侧点「安装」即可（PWA，断网可用）。
 
 **Windows 悬浮窗**：到 [Releases](https://github.com/rchau8502/voidlens/releases) 下载 `VoidLensOverlay.exe`（单文件，双击即用，不需要 Python）。
 
@@ -46,6 +47,7 @@ tools                数据构建：拉 WM 目录、由 warframe-public-export-p
 - `apps/web/data/wm-items.json`：warframe.market `/v2/items`（`Language: zh-hans`，3,893 条，含中英文名）
 - `apps/web/data/relics.json`：warframe-public-export-plus 的遗物表 + WM 物品反查，772 个遗物、4,634 条奖励
 - `apps/web/data/riven.json`、`packages/core/src/data/riven-zh.json`：紫卡词条与前后缀中文映射
+- `apps/web/data/price-snapshot.json`：每日价格快照（`npm run data:snapshot`，约 1,009 个常查物品，离线兜底）
 
 更新数据：
 
@@ -72,7 +74,7 @@ node scripts/dev-sync.mjs --check   # typecheck + 单测 + 构建
 ## Roadmap
 
 - **v1（已完成）**：网页版中文查价 + 遗物规划 + 紫卡解析/估价，已上线
-- **v2（进行中）**：Windows 悬浮窗真机验收；Electron/Tauri 一体化桌面版——把网页版和悬浮窗收进同一个应用，**本地起服务、不依赖任何托管**，并内置价格快照支持离线查看
+- **v2（进行中）**：~~离线模式（价格快照 + 缓存 + 时效角标 + PWA）~~ 已完成；剩 Windows 悬浮窗真机验收，以及 Electron/Tauri 一体化桌面版——把网页版和悬浮窗收进同一个应用，**本地起服务、不依赖任何托管**
 - **v3**：WM 账号只读绑定 + 用户确认后逐条上架/改价；国服 `trade.wf.qq.com` 只读参考
 
 ## 合规与免责

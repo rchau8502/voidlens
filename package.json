@@ -15,7 +15,8 @@
     "typecheck": "npm run typecheck -w @voidlens/core",
     "data:wm": "node tools/fetch-wm-items.mjs",
     "data:relics": "node tools/build-relics.mjs",
-    "data:riven": "node tools/build-riven-zh.mjs"
+    "data:riven": "node tools/build-riven-zh.mjs",
+    "data:snapshot": "node scripts/snapshot-prices.mjs"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",

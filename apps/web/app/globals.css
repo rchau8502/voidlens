@@ -997,3 +997,49 @@ input[type='checkbox'] {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* 数据时效角标（实时 / 缓存） */
+.freshness {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 12px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+.freshness .dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.freshness.ok {
+  color: #6fd3b0;
+  border-color: rgba(111, 211, 176, 0.35);
+}
+.freshness.warn {
+  color: #d8b25c;
+  border-color: rgba(216, 178, 92, 0.35);
+}
+.freshness.muted {
+  color: rgba(255, 255, 255, 0.45);
+}
+
+/* 离线横幅 */
+.offline-banner {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  padding: 8px 16px;
+  text-align: center;
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  color: #0a0c10;
+  background: linear-gradient(90deg, #d8b25c, #e8c97e);
+}
