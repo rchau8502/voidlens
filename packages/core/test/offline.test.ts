@@ -82,12 +82,12 @@ describe('离线本地搜索', () => {
     { slug: 'forma', zh: 'Forma', en: 'Forma', tags: ['resource'] },
   ]
   it('中文前缀优先于中段命中', () => {
-    expect(searchLocalItems(items, 'Forma')[0].slug).toBe('forma')
-    expect(searchLocalItems(items, '绝路')[0].slug).toBe('rubico_prime_set')
+    expect(searchLocalItems(items, 'Forma')[0]!.slug).toBe('forma')
+    expect(searchLocalItems(items, '绝路')[0]!.slug).toBe('rubico_prime_set')
   })
   it('英文与 slug 也能搜，大小写无关', () => {
-    expect(searchLocalItems(items, 'rubico')[0].slug).toBe('rubico_prime_set')
-    expect(searchLocalItems(items, 'PRIME SET')[0].slug).toBe('rubico_prime_set')
+    expect(searchLocalItems(items, 'rubico')[0]!.slug).toBe('rubico_prime_set')
+    expect(searchLocalItems(items, 'PRIME SET')[0]!.slug).toBe('rubico_prime_set')
   })
   it('空查询与无命中返回空数组', () => {
     expect(searchLocalItems(items, '   ')).toEqual([])
