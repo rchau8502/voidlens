@@ -14,6 +14,25 @@
 - **线上**：<https://voidlens.vercel.app> 已上线（Vercel Hobby，root dir `apps/web`，Project ID `prj_yhQEASOSydBbPTUbf2aLRsdF7Ks2`，团队 `richs-projects-646d2c36`）。health 返回 items 3893 / relics 772；五个页面 200、`/nope` 404；`/api/riven/auctions` 实测 77 样本。Deployment Protection 已关闭，否则全站 302 到 Vercel 登录。
 - **部署**：定位为**公益项目**（不收费/不接广告/不卖数据 → Vercel Hobby 非商业条款合规）。网页托管在 Vercel（作者无服务器）；`apps/web/next.config.ts` 按 `process.env.VERCEL` 分流 standalone；`docs/deploy.md` 为 Vercel 主线 + 排错表 + 公益合规边界；`.github/workflows/uptime.yml` 每 30 分钟探活、失败开 issue（需仓库变量 `VOIDLENS_URL`）。
 
+## 现状（2026-11-30 晚）
+
+- 线上站：<https://voidlens.vercel.app>（Vercel Hobby，push 即部署）。**遗物接口 502 已修**（提交 fbdf0ca，557 条无 WM slug 的奖励会让 548/772 个遗物整页失败，现在缺 slug 跳过、单条失败降级为无价）。
+- 仓库公开：<https://github.com/rchau8502/voidlens>，MIT（LICENSE + NOTICE），description/homepage/topics 已配。
+- 宣传物料（提交 bed0054）：
+  - 成片 `docs/promo/voidlens-promo-1080p.mp4`（1920×1080 / 30fps / 52s / 无音轨，六段：痛点 6.8s · 查价 13.2s · 遗物 8.3s · 紫卡 9.7s · 悬浮窗示意 9.4s · 片尾 5.1s）
+  - 封面 `docs/promo/cover-1280x720.png`（2560×1440 渲染）
+  - 发布物料 `docs/promo/upload.md`（B 站/YouTube 标题、简介、标签、时间轴、可选竖屏与英文版）
+  - 片头片尾卡与实拍底图 `docs/promo/cards/`（title.html / end.html / cover.html / cover-shot.png）
+- 录制工具（不进仓库）：Playwright 1.65.1 + chromium-1255，脚本在 `/tmp/promo/capture3.mjs`（c2/c3/c4 分别为查价/遗物/紫卡场景），字幕由脚本注入 fixed 层 + 渐变遮罩；`clips3/*.webm` VP9 源。
+- 编码坑：Playwright 自带 ffmpeg 只有 libvpx-vp9 + webm 容器，**没有 libx264**；用 `pip install imageio-ffmpeg` 拿到的 `/opt/anaconda3/lib/python3.13/site-packages/imageio_ffmpeg/binaries/ffmpeg-macos-aarch64-v7.1` 才是全量 ffmpeg（libx264/aac）。
+
+## 待做
+
+1. **上传视频**（需要账号登录）：B 站 / YouTube，物料见 `docs/promo/upload.md`。
+2. 成片可选加工：加 BGM（-22dB）、竖屏版、英文版（站点暂无 i18n）。
+3. 正式版 = Electron/Tauri 一体化桌面应用（本地起服务 + 内置界面 + 悬浮窗 + 离线快照）。
+4. 新增奖励/拍卖这类可空 slug 的批量查价，必须先判空 + 单条降级（本次 502 的教训）。
+
 ## 下一步（按优先级）
 
 0. **正式版 = Electron/Tauri 一体化桌面应用**（2026-11-30 定案）：本地起服务、不依赖托管，用户电脑即伺服器；整合网页版界面 + 悬浮窗，内置价格快照做离线可用。名字定案 **VoidLens · 虚空透镜**；仓库已公开，宣传视频由本仓库自制（网页实拍 + 悬浮窗界面示意）。
