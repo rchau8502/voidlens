@@ -24,6 +24,24 @@
 
 另外：`*.vercel.app` 域名在部分国内网络下会被干扰，**绑一个自有域名会稳很多**（Vercel 项目 → Settings → Domains，按提示加 A 记录 `76.76.21.21` 或 CNAME `cname.vercel-dns.com`）。
 
+### 公益项目用 Hobby 合不合规
+
+Vercel Hobby 的条款是「个人、非商业用途」。本项目**不收费、不接广告、不卖数据、不提供付费功能**，属于非商业，落在 Hobby 的适用范围内；实践里大量免费开源/公益站点都跑在 Hobby 上。
+
+几个边界，越线就该换方案：
+
+- 用**个人账号**，不要挂到公司/团队（Team）名下
+- 一旦开始接受赞助并承诺回报（会员、优先功能、去广告）、或放广告位，就变成商业用途 → 转 Pro（$20/月）或换 VPS
+- 免费额度的真实风险不是「被判定违规」，而是**被刷爆**：带宽 100 GB/月、函数调用次数有限，超了站点直接下线。对策：查价接口已有缓存、页面优先静态、加下面的探活监控
+
+同样的零成本替代：Cloudflare Workers（免费 10 万请求/天，但要适配层）、Netlify（免费额度相近）。如果这个项目要在中文社区长期跑，**最稳的其实是众筹一台 ¥30–60/月 的港新 VPS**——钱不多，但可控、不担心额度。仓库里的 Docker 那套就是为这天准备的。
+
+### 线上探活（公益项目必备）
+
+`.github/workflows/uptime.yml` 每 30 分钟打一次 `/api/health`，失败时自动开一个 issue（同类未关闭的不重复开）。
+
+启用只需一步：仓库 Settings → Secrets and variables → Actions → **Variables** → 新建 `VOIDLENS_URL`，值填你的地址（例如 `https://voidlens.example.com`，结尾不要斜杠）。没配就只打一条 notice，不会失败。
+
 ### 本地已经验证过的部分
 
 - `VERCEL=1 npm run build` 通过（Vercel 环境下不进 standalone，交给它自己追踪依赖）

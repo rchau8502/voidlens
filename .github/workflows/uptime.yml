@@ -1,0 +1,61 @@
+name: Uptime
+
+# 公益项目没人天天盯，让 GitHub 每 30 分钟替你看一眼线上 /api/health。
+# 启用方式：仓库 Settings → Secrets and variables → Actions → Variables
+#   新建 VOIDLENS_URL = https://你的域名（不带结尾斜杠）
+# 没配置时只打 notice，不报错。
+
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+
+permissions:
+  issues: write
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    env:
+      BASE_URL: ${{ vars.VOIDLENS_URL }}
+    steps:
+      - name: 探活
+        run: |
+          if [ -z "${BASE_URL}" ]; then
+            echo "::notice::未配置仓库变量 VOIDLENS_URL，跳过探活。"
+            exit 0
+          fi
+          body=$(curl -fsS --max-time 20 --retry 2 --retry-delay 3 "${BASE_URL}/api/health") || {
+            echo "::error::请求 ${BASE_URL}/api/health 失败"
+            exit 1
+          }
+          echo "${body}"
+          echo "${body}" | grep -q '"ok":true' || {
+            echo "::error::健康检查返回非 ok：${body}"
+            exit 1
+          }
+
+      - name: 失败时开 issue（同类未关闭的不重复开）
+        if: failure()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const title = '线上探活失败'
+            const { owner, repo } = context.repo
+            const open = await github.rest.issues.listForRepo({ owner, repo, state: 'open', per_page: 100 })
+            if (open.data.some((i) => i.title === title)) {
+              core.notice('已有未关闭的探活 issue，跳过')
+              return
+            }
+            await github.rest.issues.create({
+              owner,
+              repo,
+              title,
+              body: [
+                `定时探活失败：${process.env.BASE_URL}/api/health`,
+                '',
+                `时间：${new Date().toISOString()}`,
+                '',
+                '排查顺序：1) 本地 curl 同一地址 2) Vercel 部署日志 3) WM 接口是否抽风',
+              ].join('\n'),
+            })

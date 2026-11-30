@@ -11,7 +11,7 @@
 - **悬浮窗**：Windows Python 版已发 release `overlay-v0.1.2`（exe 约 31MB）；macOS Swift 版可本地构建（`apps/overlay/macos/`）。两边都只读屏幕，OCR + 本地匹配 + WM 价格。
 - **CI**：`.github/workflows/ci.yml`（Node 22 全量构建）、`overlay-windows.yml`（pytest + PyInstaller，tag `overlay-v*` 发 release）。
 - **仓库**：`rchau8502/voidlens`（private），默认分支 `main`。
-- **部署**：`apps/web` 已开 `output: 'standalone'` + `outputFileTracingRoot`，`Dockerfile` / `docs/deploy.md` 就绪；临时 trycloudflare 隧道已失效，公网暂无地址。
+- **部署**：定位为**公益项目**（m00630，不收费/不接广告/不卖数据 → Hobby 非商业合规）。只上 Vercel（用户无服务器）；`apps/web/next.config.ts` 按 `process.env.VERCEL` 分流 standalone；`docs/deploy.md` 为 Vercel 主线 + 排错表 + 公益合规边界；`.github/workflows/uptime.yml` 每 30 分钟探活、失败开 issue（需仓库变量 `VOIDLENS_URL`）。
 
 ## 下一步（按优先级）
 
