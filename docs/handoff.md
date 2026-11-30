@@ -18,7 +18,7 @@
 1. **离线模式**：价格快照（每日从 WM 拉最低价/P25/中位/在线数 → GitHub Release JSON）+ 本地缓存 + 时效标签（<15min 实时 / <6h 近期 / >24h 灰显）；随后 PWA。
 2. 悬浮窗按 UI token 对齐（面板 94% 不透明、金线、金色价格）。
 3. 紫卡估价：50 个正面词条收进「常用/更多」。
-4. 永久部署平台（Vercel / Cloudflare / 自有服务器）——**方案已备好，只差选哪家**：`docs/deploy.md` + `Dockerfile` + `.dockerignore`；standalone 产物已本机验证（`/` 200、`/relics` 200、`/api/relics` 772）。Dockerfile 未实测（本机无 Docker）。
+4. 部署：用户定「国内和国外都要」→ 单域名双线路（境外 Vercel / 境内港新 VPS，DNS 分线路）。资产已就绪：`Dockerfile`、`deploy/docker-compose.yml`、`deploy/nginx.voidlens.conf`、`scripts/vps-bootstrap.sh`、`.github/workflows/deploy-vps.yml`、`apps/web/app/api/health/route.ts`；详见 `docs/deploy.md`。**待用户提供 VPS + 域名**才能真上线；Dockerfile 未实测（本机无 Docker）。
 5. Windows 实机验收 9 项（见 `docs/windows-overlay.md` 第 8 节）。
 6. 数据缺口：28 个 2026 新遗物（wpep 0.6.13 无数据）；蓝图中文化用 dict.zh 模板拼接。
 

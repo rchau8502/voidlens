@@ -1,14 +1,32 @@
 # 部署指南（永久地址）
 
-三条路，按「省事 → 可控」排：
+目标形态：**国内外都要能快**。所以是「一个域名 + 两条线路」，不是二选一。
+
+```
+                    ┌─ 境外访客 ─→ Vercel（免费、push 即部署、全球 CDN）
+voidlens.example.com ┤
+                    └─ 境内访客 ─→ 香港/新加坡 VPS（Docker + nginx + 证书）
+```
+
+DNS 用支持「分线路解析」的服务（腾讯 DNSPod、阿里云 DNS、Cloudflare 的 Geo steering）：
+
+| 记录 | 线路 | 值 |
+| --- | --- | --- |
+| `A @` | 默认/境外 | Vercel 给的 `76.76.21.21`（或 CNAME `cname.vercel-dns.com`） |
+| `A @` | 境内 | VPS 公网 IP |
+| `CNAME www` | 全部 | Vercel |
+
+**备案提醒**：大陆机房的服务器绑定域名必须 ICP 备案（2–3 周）。香港/新加坡不需要备案，国内直连延迟约 30–60ms，是「不备案又想要国内速度」的现实解。
+
+下面三节是三条线路各自的细节；两条都上时按「方案一 + 方案二」各做一遍。
 
 | 方案 | 适合 | 国内访问 | 成本 | 自动化 |
 | --- | --- | --- | --- | --- |
-| Vercel | 先跑起来、拉人测 | 一般（免费区在美国） | 0 | push 即部署 |
-| VPS（Docker + nginx） | 长期、要国内速度 | 好（选香港/新加坡/上海） | ~¥30–60/月 | push 后手动/脚本重建 |
+| Vercel | 境外线路、先跑起来 | 一般（免费区在美国） | 0 | push 即部署 |
+| VPS（Docker + nginx） | 境内线路 | 好（香港/新加坡） | ~¥30–60/月 | GitHub Actions 或一键脚本 |
 | Cloudflare Workers | 想蹭免费 CDN | 一般 | 0 | 需适配层，未验证 |
 
-> 临时链接（`cloudflared tunnel --url http://localhost:3000`）只能应急：进程一停地址就失效，而且每次启动地址都会变。上线前必须换成下面三种之一。
+> 临时链接（`cloudflared tunnel --url http://localhost:3000`）只能应急：进程一停地址就失效，每次启动地址都变。上线前必须换成下面三种之一。
 
 ## 方案一：Vercel（最快）
 
@@ -20,37 +38,46 @@
 
 注意：`next.config.ts` 里的 `output: 'standalone'` 对 Vercel 无影响；`apps/web/data/*.json` 是随仓库提交的，会被一起打包。
 
-## 方案二：VPS（推荐给国内用户）
+## 方案二：VPS（境内线路）
 
-一台 1 核 1G 的 Ubuntu 22.04+（香港/新加坡延迟最低），装好 Docker：
-
-```bash
-# 服务器上
-git clone git@github.com:rchau8502/voidlens.git && cd voidlens
-docker build -t voidlens:latest .
-docker run -d --name voidlens --restart unless-stopped \
-  -p 127.0.0.1:3000:3000 voidlens:latest
-```
-
-nginx 反向代理 + HTTPS：
-
-```nginx
-server {
-  listen 80;
-  server_name your-domain.com;
-  location / {
-    proxy_pass http://127.0.0.1:3000;
-    proxy_http_version 1.1;
-    proxy_set_header Host $host;
-    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-    proxy_set_header X-Forwarded-Proto $scheme;
-  }
-}
-```
+一台 1 核 1G 的 Ubuntu 22.04+（香港/新加坡延迟最低）。**一键脚本**（幂等，重复跑只更新代码）：
 
 ```bash
+# 本地把脚本推到服务器，或直接在服务器上：
+curl -fsSLO https://raw.githubusercontent.com/rchau8502/voidlens/main/scripts/vps-bootstrap.sh
+sudo bash vps-bootstrap.sh cn.example.com      # 不带域名就只起服务，不配 nginx
+```
+
+脚本做四件事：装 Docker（缺才装）→ 克隆/更新到 `/opt/voidlens` → `docker compose up -d --build` → 轮询 `/api/health`；给了域名就再装 nginx、申请 certbot 证书。
+
+手动等价命令：
+
+```bash
+git clone git@github.com:rchau8502/voidlens.git /opt/voidlens && cd /opt/voidlens
+docker compose -f deploy/docker-compose.yml up -d --build
+docker logs -f voidlens            # 看启动
+curl -s localhost:3000/api/health  # {"ok":true,"items":3893,"relics":772,...}
+```
+
+nginx 配置在 `deploy/nginx.voidlens.conf`（含 gzip、静态长缓存、反向代理），直接改域名用：
+
+```bash
+sudo cp deploy/nginx.voidlens.conf /etc/nginx/sites-available/voidlens
+sudo ln -s /etc/nginx/sites-available/voidlens /etc/nginx/sites-enabled/
+sudo nginx -t && sudo systemctl reload nginx
 sudo certbot --nginx -d your-domain.com     # 免费证书
 ```
+
+**push 自动部署**：`.github/workflows/deploy-vps.yml` 已就绪，配好这四个 secrets 即可（Settings → Secrets → Actions）：
+
+| Secret | 值 |
+| --- | --- |
+| `VPS_HOST` | 服务器 IP |
+| `VPS_USER` | 登录用户（需在 docker 组） |
+| `VPS_SSH_KEY` | 私钥全文 |
+| `VPS_PATH` | `/opt/voidlens` |
+
+没配 secrets 时这个工作流只打一条 notice，不会把 CI 变红。
 
 不想用 Docker 的话，systemd 直接跑 standalone 产物：
 
