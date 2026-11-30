@@ -16,7 +16,8 @@
     "data:wm": "node tools/fetch-wm-items.mjs",
     "data:relics": "node tools/build-relics.mjs",
     "data:riven": "node tools/build-riven-zh.mjs",
-    "data:snapshot": "node scripts/snapshot-prices.mjs"
+    "data:snapshot": "node scripts/snapshot-prices.mjs",
+    "data:snapshot:check": "node scripts/snapshot-changed.mjs"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
