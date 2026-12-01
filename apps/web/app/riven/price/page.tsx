@@ -176,6 +176,9 @@ export default function RivenPricePage() {
     <>
       <div className="eyebrow">RIVEN PRICE · 紫卡估价</div>
       <h1>紫卡估价</h1>
+      <p className="sub" style={{ marginBottom: 0 }}>
+        想直接找在售的便宜紫卡？<a href="/riven/finder">去「紫卡找货」</a>
+      </p>
       <p className="sub">
         选武器和词条，直接查 warframe.market 紫卡拍卖的在售价。统计只算一口价直售，竞拍单单独标记，数值异常的低 rank 挂单不计入分位。
       </p>

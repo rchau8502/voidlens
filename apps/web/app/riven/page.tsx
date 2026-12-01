@@ -23,6 +23,9 @@ export default function RivenPage() {
       <p className="sub">
         粘贴紫卡拉丁名，还原中文词条顺序。词缀的含义随武器类别变化（近战的 crita 是「重击时 x2」），所以先选类别。
       </p>
+      <p className="sub" style={{ marginTop: -6 }}>
+        想看市场价？<a href="/riven/price">紫卡估价</a> · <a href="/riven/finder">紫卡找货</a>
+      </p>
 
       <div className="chips">
         {CLASS_ORDER.map((key) => (

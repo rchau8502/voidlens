@@ -1043,3 +1043,83 @@ input[type='checkbox'] {
   color: #0a0c10;
   background: linear-gradient(90deg, #d8b25c, #e8c97e);
 }
+
+/* ---------- riven finder ---------- */
+.finder-list {
+  display: grid;
+  gap: 10px;
+}
+
+.finder-row {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr) auto;
+  gap: 12px 16px;
+  align-items: start;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.015);
+}
+
+.finder-price {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.finder-price strong {
+  font-size: 20px;
+  color: var(--gold);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.finder-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-size: 13px;
+}
+
+.attr-pos {
+  color: #8fe3a4;
+}
+
+.attr-neg {
+  color: #ff8f8f;
+}
+
+.finder-meta {
+  grid-column: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.finder-actions {
+  grid-column: 3;
+  grid-row: 1 / span 2;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: stretch;
+}
+
+.finder-actions .chip {
+  text-align: center;
+  white-space: nowrap;
+}
+
+@media (max-width: 760px) {
+  .finder-row {
+    grid-template-columns: 1fr;
+  }
+
+  .finder-actions {
+    grid-column: 1;
+    grid-row: auto;
+    flex-direction: row;
+  }
+}

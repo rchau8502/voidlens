@@ -111,6 +111,10 @@ python3 codex-skills/scripts/dsh_sync.py --force   # 覆盖更新
 
 **遗留**：紫卡估价页未做离线缓存；快照覆盖 2,393 件（未覆盖的多为皮肤/场景/鱼等低频物品）；`sw.js` 改策略要升 `VERSION`。
 
+## AlecaFrame 对位
+
+`docs/parity.md` 按官网 14 个模块逐条标了「复刻 / 部分 / 未做」与证据。当前：完全复刻 2（遗物规划、紫卡找货），部分 4，未做 8。下一步优先做「账号库存视图」（一次覆盖 Foundry/Crafting/Mastery/Riven explorer/Set manager），因为库存已能零凭证解析，只差界面。
+
 ## 桌面版
 
 **选型已改**：不再以 Electron 为主入口。桌面壳用 `apps/overlay/voidlens_overlay/desktop.py`（pywebview + 可选 pystray/pynput），
