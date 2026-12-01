@@ -38,6 +38,8 @@ ALLOWED_HOSTS = {
     "api.warframe.com",
     "mobile.warframe.com",
     "github.com",  # 仅出现在注释里的政策链接
+    "voidlens.vercel.app",  # 桌面壳加载的就是本项目自己的网页
+    "localhost",  # --local 调试用
 }
 
 URL_RE = re.compile(r"https?://([A-Za-z0-9.\-]+)")

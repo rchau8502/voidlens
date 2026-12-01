@@ -111,7 +111,13 @@ python3 codex-skills/scripts/dsh_sync.py --force   # 覆盖更新
 
 **遗留**：紫卡估价页未做离线缓存；快照覆盖 2,393 件（未覆盖的多为皮肤/场景/鱼等低频物品）；`sw.js` 改策略要升 `VERSION`。
 
-## 桌面版（Electron 壳，2026-11-30）
+## 桌面版
+
+**选型已改**：不再以 Electron 为主入口。桌面壳用 `apps/overlay/voidlens_overlay/desktop.py`（pywebview + 可选 pystray/pynput），
+`python -m voidlens_overlay` 同时提供网页窗口与 `--overlay` 原生悬浮窗；`desktop/`（Electron）保留为可选，理由与对比见 `docs/desktop.md`。
+macOS 13 实测主窗 1280×860 + 面板 420×660 渲染正常；Windows WebView2、托盘/热键、打包体积仍未验。
+
+## 桌面版（Electron，可选，已降级）（Electron 壳，2026-11-30）
 
 `desktop/`（独立子包，不在 npm workspaces 里，避免 CI 拉 100MB electron）：`main.cjs` 托盘常驻 + 全局热键（`Ctrl/Cmd+Alt+V` 面板、`+M` 主窗）+ 无边框置顶速查面板（420×660、失焦隐藏、Esc 收起、顶部 26px 可拖动条）+ 窗口位置记忆 + 单实例；`preload.cjs` 只暴露 `platform/chrome/electron`；`contextIsolation`/`sandbox` 开、`nodeIntegration` 关、外链走系统浏览器、`will-navigate` 限定同源。
 

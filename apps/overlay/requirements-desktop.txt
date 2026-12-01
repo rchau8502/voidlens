@@ -1,0 +1,4 @@
+# 桌面壳（可选）：pywebview 用系统 WebView2 / WKWebView，不打包 Chromium
+pywebview>=5.0
+pystray>=0.19; sys_platform == "win32"
+pynput>=1.7

@@ -74,7 +74,7 @@ node scripts/dev-sync.mjs --check   # typecheck + 单测 + 构建
 ## Roadmap
 
 - **v1（已完成）**：网页版中文查价 + 遗物规划 + 紫卡解析/估价，已上线
-- **v2（进行中）**：~~离线模式（价格快照 + 缓存 + 时效角标 + PWA）~~ 已完成；剩 Windows 悬浮窗真机验收，以及 Electron/Tauri 一体化桌面版——把网页版和悬浮窗收进同一个应用，**本地起服务、不依赖任何托管**
+- **v2（进行中）**：~~离线模式（价格快照 + 缓存 + 时效角标 + PWA）~~ 已完成；桌面版改成 **Python + pywebview 单入口**（`python -m voidlens_overlay`，同时开网页窗口和原生悬浮窗），Electron 壳保留为可选项，见 [`docs/desktop.md`](docs/desktop.md)。剩 Windows 悬浮窗真机验收。
 - **v3**：WM 账号只读绑定 + 用户确认后逐条上架/改价；国服 `trade.wf.qq.com` 只读参考
 
 ## 合规与免责

@@ -66,6 +66,8 @@ open dist/VoidLensOverlay.app
 
 ```bash
 python -m pip install -r requirements.txt -r requirements-dev.txt
+# 想要「桌面窗口 + 悬浮窗」一个入口，再加：
+python -m pip install -r requirements-desktop.txt
 python -m pytest tests -q
 pyinstaller --onefile --console --name VoidLensOverlay \
   --add-data "data/items.json;data" --collect-all winsdk run_overlay.py
