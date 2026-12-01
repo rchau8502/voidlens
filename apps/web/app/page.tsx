@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { searchLocalItems } from '@voidlens/core'
-import { fetchJsonWithCache, prefetchItems, prefetchSnapshot, priceCacheKey, readCachedItems, type OfflineItem } from '../lib/client-cache'
+import { fetchJsonWithCache, prefetchItems, prefetchSnapshot, priceCacheKey, readCachedItems, readCachedSnapshot, type OfflineItem } from '../lib/client-cache'
 import { DataFreshness } from './ui/data-freshness'
 
 interface ItemSummary {
@@ -71,6 +71,7 @@ export default function PricePage() {
   const [asOf, setAsOf] = useState<number | null>(null)
 
   const [offlineSearch, setOfflineSearch] = useState(false)
+  const [snapshotNote, setSnapshotNote] = useState('')
 
   useEffect(() => {
     // 顺手把每日快照与物品索引拉进本地，断网后仍能搜索与查价
@@ -105,6 +106,7 @@ export default function PricePage() {
     setSelected(item)
     setPrice(null)
     setError('')
+    setSnapshotNote('')
     setLoading(true)
     setCopied(false)
     try {
@@ -113,7 +115,18 @@ export default function PricePage() {
       setSource(result.source === 'cache' ? 'cache' : (result.data.source ?? 'live'))
       setAsOf(result.asOf)
     } catch (err) {
-      setError(err instanceof Error ? err.message : '请求失败')
+      const snap = readCachedSnapshot()
+      const entry = snap?.prices?.[item.slug]
+      if (snap && entry) {
+        setPrice({ item, stats: entry, topSellers: [], source: 'snapshot' })
+        setSource('snapshot')
+        setAsOf(Date.parse(snap.generatedAt))
+        setSnapshotNote(
+          `网络不可用，显示 ${new Date(snap.generatedAt).toLocaleString('zh-CN')} 的每日快照（不含最新订单）。`,
+        )
+      } else {
+        setError(err instanceof Error ? err.message : '请求失败')
+      }
     } finally {
       setLoading(false)
     }

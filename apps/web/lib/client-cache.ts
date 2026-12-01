@@ -115,6 +115,25 @@ export async function prefetchSnapshot(): Promise<{ count: number; asOf: number 
   }
 }
 
+export interface SnapshotFile {
+  generatedAt: string
+  count: number
+  prices: Record<
+    string,
+    {
+      sell: { min: number; p25: number; median: number; count: number } | null
+      buy: { max: number; median: number; count: number } | null
+      onlineSellers: number
+      updatedAt: string
+    }
+  >
+}
+
+/** 已预取的每日快照（断网时用来兜底任何快照内的物品）。 */
+export function readCachedSnapshot(): SnapshotFile | null {
+  return readCached<SnapshotFile>(SNAPSHOT_KEY)?.data ?? null
+}
+
 export interface OfflineItem {
   slug: string
   zh: string
