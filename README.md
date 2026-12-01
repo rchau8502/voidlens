@@ -25,6 +25,14 @@ AlecaFrame 功能很强，但界面和开核桃识别都卡在英文客户端。
 
 ## 快速开始
 
+**桌面版（推荐）**：
+
+```bash
+cd apps/overlay
+python -m pip install -r requirements.txt -r requirements-desktop.txt
+python -m voidlens_overlay          # 网页窗口 + 速查面板；加 --overlay 起原生 OCR 悬浮窗
+```
+
 **网页版**：直接开 <https://voidlens.vercel.app>，不用装任何东西。想装成桌面图标：Chrome / Edge 地址栏右侧点「安装」即可（PWA，断网可用）。
 
 **Windows 悬浮窗**：到 [Releases](https://github.com/rchau8502/voidlens/releases) 下载 `VoidLensOverlay.exe`（单文件，双击即用，不需要 Python）。

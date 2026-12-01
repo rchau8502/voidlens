@@ -33,6 +33,16 @@ python -m voidlens_overlay --account-probe # 账号票据诊断（Windows）
 - 托盘只在 Windows 上创建（pystray `run_detached` 在 macOS 上不可靠）。
 - 地址优先级：`--url` > `VOIDLENS_URL` > `--local` > 线上站；只接受 http/https。
 
+## 截图
+
+主窗口（1280×860）：
+
+![桌面主窗口](screenshots/desktop-shell-main.png)
+
+速查面板（420×660，无边框置顶，`--panel`）：
+
+![速查面板](screenshots/desktop-shell-panel.png)
+
 ## 已验证 / 未验证
 
 - macOS 13 实测：主窗 1280×860 + 面板 420×660（无边框置顶、失焦不隐藏——这点与 Electron 版不同）渲染正常，站点在 WebKit 下样式无异常。
